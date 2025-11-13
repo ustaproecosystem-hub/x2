@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Usta 3D - AR Demo Platformu</title>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #0c0c0c;
+            color: white;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* SPLASH EKRANI - 3D EFEKT İLE */
+        #splashScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 3D METİN KONTEYNER - 1.KODDAN */
+        .text-3d-container {
+            position: relative;
+            width: 90%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        /* 3D YAZI - GERİYE DOĞRU KALIN GRİ - 1.KODDAN */
+        .hologram-text {
+            font-size: 15vw;
+            font-weight: 900;
+            color: #ff6600;
+            text-align: center;
+            line-height: 1;
+            white-space: nowrap;
+            animation: rotate3D 8s ease-in-out infinite;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        /* GERİYE DOĞRU KALINLAŞTIRMA - KOYU GRİ - 1.KODDAN */
+        .hologram-text::before {
+            content: "USTA 3D";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            color: #333333;
+            font-size: 15vw;
+            font-weight: 900;
+            text-align: center;
+            transform: translateZ(-40px);
+            z-index: -1;
+            text-shadow: 
+                1px 1px 0 #2b2b2b,
+                2px 2px 0 #262626,
+                3px 3px 0 #222222,
+                4px 4px 0 #1d1d1d,
+                5px 5px 0 #191919;
+        }
+
+        /* ARKA YÜZ - KÜÇÜK VE BULANIK - 1.KODDAN */
+        .hologram-text::after {
+            content: "USTA 3D";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            color: #ff3300;
+            font-size: 15vw;
+            font-weight: 900;
+            text-align: center;
+            transform: translateZ(-60px) scale(0.7);
+            filter: blur(12px) opacity(0.5);
+            z-index: -2;
+        }
+
+        @keyframes rotate3D {
+            0%, 100% { 
+                transform: rotateY(0deg);
+            }
+            50% { 
+                transform: rotateY(75deg);
+            }
+        }
+
+        /* ALT YAZI - 2.KOD STİLİ */
+        .hologram-subtitle {
+            margin-top: 20px;
+            width: 100%;
+            color: #ff9933;
+            text-align: center;
+            font-size: 4vw;
+            padding: 0 20px;
+        }
+
+        /* TELEFON UYUMLU - 1.KODDAN */
+        @media (max-width: 768px) {
+            .hologram-text {
+                font-size: 18vw;
+            }
+            .hologram-text::before,
+            .hologram-text::after {
+                font-size: 18vw;
+            }
+        }
+
+        /* ANA MENÜ - 2.KOD STİLİ */
+        #mainMenu {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            background: #0c0c0c;
+        }
+
+        /* BAŞLIK */
+        .header {
+            text-align: center;
+            padding: 15px 10px;
+            background: #1a1a1a;
+            border-bottom: 2px solid #333;
+            flex-shrink: 0;
+        }
+
+        .main-title {
+            font-size: 6vw;
+            color: white;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #cccccc;
+            font-size: 4vw;
+        }
+
+        .grid-container {
+            flex: 1;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .grid {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            gap: 8px;
+            padding: 5px;
+        }
+
+        /* MOBİL İÇİN OPTİMİZE GRID - 2.KODDAN */
+        @media (orientation: portrait) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: repeat(5, 1fr);
+            }
+        }
+
+        @media (orientation: landscape) {
+            .grid {
+                grid-template-columns: repeat(3, 1fr);
+                grid-template-rows: repeat(3, 1fr);
+            }
+        }
+
+        /* BÜYÜK DOKUNMA ALANLI KATEGORİLER - 2.KODDAN */
+        .category {
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            padding: 15px 10px;
+            min-height: 80px;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .category:active {
+            background: #2a2a2a;
+            transform: scale(0.95);
+            border-color: #ff6600;
+        }
+
+        .category h3 {
+            font-size: 4.5vw;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .category p {
+            font-size: 3.5vw;
+            color: #aaaaaa;
+        }
+
+        /* ORIENTATION UYARI EKRANI - 2.KODDAN */
+        #orientationWarning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 1500;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .warning-content {
+            max-width: 90%;
+        }
+
+        .warning-line1 {
+            font-size: 6vw;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .warning-line2 {
+            font-size: 4.5vw;
+            color: #cccccc;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        /* SKIP BUTONU - 2.KODDAN */
+        .skip-button {
+            margin-top: 30px;
+            padding: 12px 24px;
+            background: rgba(255, 102, 0, 0.8);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 4.5vw;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .skip-button:active {
+            background: rgba(255, 102, 0, 1);
+            transform: scale(0.95);
+        }
+
+        /* AR EKRANI - 2.KODDAN */
+        #arViewer {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1000;
+            background: #000;
+        }
+
+        #arModel {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* BÜYÜK MENÜ BUTONU - 2.KODDAN */
+        .corner-menu-button {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 1001;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .corner-menu-button:active {
+            transform: scale(0.9);
+        }
+
+        .transparent-menu {
+            position: fixed;
+            top: 70px;
+            right: 15px;
+            background: rgba(40, 40, 40, 0.95);
+            border-radius: 12px;
+            padding: 10px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 160px;
+            z-index: 1002;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .menu-item {
+            background: none;
+            border: none;
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 4.5vw;
+            text-align: left;
+            transition: background 0.2s ease;
+        }
+
+        .menu-item:active {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .menu-item.back { color: #ff6b6b; }
+        .menu-item.whatsapp { color: #25D366; }
+        .menu-item.phone { color: #4dabf7; }
+
+        /* TELEFONA ÖZEL AYARLAR - 2.KODDAN */
+        @media (max-width: 480px) {
+            .category {
+                min-height: 70px;
+                padding: 12px 8px;
+            }
+            
+            .category h3 {
+                font-size: 5vw;
+            }
+            
+            .category p {
+                font-size: 4vw;
+            }
+        }
+
+        /* iOS SAFARI FIX - 2.KODDAN */
+        @supports (-webkit-touch-callout: none) {
+            .category {
+                -webkit-touch-callout: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SPLASH EKRANI - 3D EFEKT İLE -->
+    <div id="splashScreen">
+        <div class="text-3d-container">
+            <div class="hologram-text">USTA 3D</div>
+        </div>
+        
+        <div class="hologram-subtitle">
+            Artırılmış Gerçeklik Demo
+        </div>
+    </div>
+
+    <!-- ANA MENÜ -->
+    <div id="mainMenu">
+        <div class="header">
+            <h1 class="main-title">USTA 3D</h1>
+            <p class="subtitle">Profesyonel AR Demo Platformu</p>
+        </div>
+        
+        <div class="grid-container">
+            <div class="grid">
+                <div class="category" onclick="openAR('mutfak')">
+                    <h3>MUTFAK</h3>
+                    <p>AR deneyim</p>
+                </div>
+                
+                <div class="category" onclick="openAR('gardrop')">
+                    <h3>GARDROP</h3>
+                    <p>Gerçek mekan</p>
+                </div>
+                
+                <div class="category" onclick="openAR('sifonyer')">
+                    <h3>ŞİFONYER</h3>
+                    <p>Modeller</p>
+                </div>
+                
+                <div class="category" onclick="openAR('tvunitesi')">
+                    <h3>TV ÜNİTESİ</h3>
+                    <p>Tasarım</p>
+                </div>
+                
+                <div class="category" onclick="openAR('portmanto')">
+                    <h3>PORTMANTO</h3>
+                    <p>Test edin</p>
+                </div>
+                
+                <div class="category" onclick="openAR('banyodolabi')">
+                    <h3>BANYO DOLABI</h3>
+                    <p>Canlı demo</p>
+                </div>
+                
+                <div class="category" onclick="openAR('kahvekosesi')">
+                    <h3>KAHVE KÖŞESİ</h3>
+                    <p>Tasarımlar</p>
+                </div>
+                
+                <div class="category" onclick="openAR('duvarpaneli')">
+                    <h3>DUVAR PANELİ</h3>
+                    <p>Efektler</p>
+                </div>
+                
+                <div class="category" onclick="openAR('odakapilari')">
+                    <h3>ODA KAPILARI</h3>
+                    <p>Değerlendirin</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORIENTATION UYARI EKRANI -->
+    <div id="orientationWarning">
+        <div class="warning-content">
+            <div class="warning-line1">Daha İyi Görsel İçin</div>
+            <div class="warning-line2">Telefonunuzu yan çevirin</div>
+            <div class="warning-line2">ve ürünü görmek istediğiniz duvara tutun</div>
+            <button class="skip-button" onclick="skipOrientationWarning()">Hemen Başla</button>
+        </div>
+    </div>
+
+    <!-- AR EKRANI -->
+    <div id="arViewer">
+        <model-viewer
+            id="arModel"
+            src="https://muratkaracan77.github.io/deneme7/dolap.glb"
+            alt="Ürün Demo Modeli"
+            ar
+            ar-modes="scene-viewer webxr quick-look"
+            camera-controls
+            auto-rotate
+            shadow-intensity="1"
+            environment-image="neutral"
+            interaction-prompt="none"
+            ar-scale="fixed"
+            style="width: 100%; height: 100%">
+        </model-viewer>
+
+        <button class="corner-menu-button" onclick="toggleMenu()">⚙️</button>
+
+        <div class="transparent-menu" id="sideMenu">
+            <button class="menu-item back" onclick="backToMain()">← Geri Dön</button>
+            <button class="menu-item whatsapp" onclick="contactMimar('whatsapp')">💬 WhatsApp</button>
+            <button class="menu-item phone" onclick="contactMimar('phone')">📞 Telefon</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedCategory = '';
+        let orientationTimeout;
+        
+        // SPLASH SÜRESİ KISALTILDI: 7sn → 3sn
+        setTimeout(() => {
+            document.getElementById('splashScreen').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'flex';
+        }, 3000);
+
+        function openAR(category) {
+            selectedCategory = category;
+            
+            if (category === 'gardrop') {
+                document.getElementById('mainMenu').style.display = 'none';
+                document.getElementById('orientationWarning').style.display = 'flex';
+                
+                // OTOMATİK GEÇİŞ SÜRESİ KISALTILDI: 3sn → 2sn
+                orientationTimeout = setTimeout(() => {
+                    skipOrientationWarning();
+                }, 2000);
+            } else {
+                // AR DESTEĞİ KONTROLÜ
+                if (isARSupported()) {
+                    showARScreen();
+                } else {
+                    alert('📱 ' + category.toUpperCase() + ' - AR özelliği desteklenmiyor.\n\nBu özellik AR destekli telefonlarda çalışır.');
+                }
+            }
+        }
+
+        function skipOrientationWarning() {
+            clearTimeout(orientationTimeout);
+            document.getElementById('orientationWarning').style.display = 'none';
+            showARScreen();
+        }
+
+        function showARScreen() {
+            document.getElementById('arViewer').style.display = 'block';
+            
+            // AR MODEL YÜKLEME KONTROLÜ
+            const modelViewer = document.getElementById('arModel');
+            modelViewer.addEventListener('load', () => {
+                console.log('3D model başarıyla yüklendi');
+            });
+            
+            modelViewer.addEventListener('error', () => {
+                console.error('3D model yüklenemedi');
+                alert('❌ Model yüklenirken hata oluştu. Lütfen internet bağlantınızı kontrol edin.');
+            });
+        }
+
+        function isARSupported() {
+            // AR DESTEK KONTROLÜ
+            const modelViewer = document.getElementById('arModel');
+            return modelViewer && modelViewer.activateAR;
+        }
+
+        function toggleMenu() {
+            const menu = document.getElementById('sideMenu');
+            menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
+        }
+
+        function backToMain() {
+            document.getElementById('arViewer').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'flex';
+            document.getElementById('sideMenu').style.display = 'none';
+        }
+
+        function contactMimar(method) {
+            const phoneNumber = '905340550450';
+            if (method === 'whatsapp') {
+                const message = "Merhaba, AR demo konseptini inceledim. Detaylı bilgi almak istiyorum.";
+                window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, '_blank');
+            } else {
+                window.open(`tel:${phoneNumber}`, '_blank');
+            }
+            document.getElementById('sideMenu').style.display = 'none';
+        }
+
+        // DOKUNMA OLAYI YÖNETİMİ
+        document.addEventListener('touchstart', function() {}, {passive: true});
+        
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('sideMenu');
+            const menuButton = document.querySelector('.corner-menu-button');
+            if (menu.style.display === 'flex' && !menu.contains(event.target) && !menuButton.contains(event.target)) {
+                menu.style.display = 'none';
+            }
+        });
+
+        // EKRAN DEĞİŞİKLİĞİ TAKİBİ
+        window.addEventListener('orientationchange', function() {
+            // Orientation değişince layout'u yenile
+            setTimeout(() => {
+                window.dispatchEvent(new Event('resize'));
+            }, 300);
+        });
+    </script>
+</body>
+</html>

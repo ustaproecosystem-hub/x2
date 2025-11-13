@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usta Eco Pro System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ANA GİRİŞ EKRANI - 2 KUTUCUKLU */
+        #pin-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #FF6B00 0%, #FF8C00 50%, #FF6B00 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .pin-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .pin-main-title {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #000000 0%, #333333 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .pin-subtitle {
+            color: #333;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        /* 2 KUTUCUKLU GİRİŞ ALANI */
+        .giris-kutulari {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .giris-kutusu {
+            background: rgba(255, 255, 255, 0.95);
+            border: 3px solid #FF6B00;
+            border-radius: 20px;
+            padding: 30px;
+            width: 350px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .giris-kutusu:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            border-color: #E55A00;
+        }
+
+        .giris-baslik {
+            font-size: 1.8em;
+            color: #FF6B00;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .giris-aciklama {
+            color: #333;
+            font-size: 1em;
+            line-height: 1.4;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .giris-buton {
+            background: linear-gradient(135deg, #FF6B00 0%, #FF8C00 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .giris-buton:hover {
+            background: linear-gradient(135deg, #E55A00 0%, #FF6B00 100%);
+            transform: scale(1.05);
+        }
+
+        /* MÜŞTERİ GİRİŞ MODALI */
+        #musteri-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-icerik {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            border: 3px solid #FF6B00;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-baslik {
+            font-size: 1.5em;
+            color: #FF6B00;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .pin-input {
+            width: 100%;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #FF6B00;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            font-size: 1.2em;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 3px;
+            transition: all 0.3s;
+        }
+
+        .pin-input:focus {
+            outline: none;
+            border-color: #E55A00;
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255, 107, 0, 0.5);
+        }
+
+        .modal-butonlar {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buton {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .modal-buton.primary {
+            background: linear-gradient(135deg, #000000 0%, #333333 100%);
+            color: #FF8C00;
+            border: 2px solid #FF6B00;
+        }
+
+        .modal-buton.secondary {
+            background: linear-gradient(135deg, #666 0%, #999 100%);
+            color: white;
+            border: 2px solid #666;
+        }
+
+        .modal-buton:hover {
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            display: none;
+            color: #FF6B00;
+            margin: 15px 0;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        /* ECO SYSTEM ANA MENÜ */
+        #eco-system-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 900;
+        }
+
+        /* SİYAHLAŞMA KATMANI */
+        .black-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: #0a0a0a;
+            z-index: 910;
+            transition: height 0.2s linear;
+        }
+
+        /* TURUNCU ARKA PLAN */
+        .gold-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FF6B00 0%, #FF8C00 50%, #FF6B00 100%);
+            z-index: 905;
+        }
+
+        /* MENÜ CONTAINER */
+        .menu-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 920;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .container.visible {
+            opacity: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .main-title {
+            font-size: 2em;
+            background: linear-gradient(135deg, #ffffff 0%, #a8a8a8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 1s ease;
+        }
+
+        .main-title.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .module {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .module.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .module:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-5px);
+        }
+
+        .module h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .module p {
+            color: #ccc;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .giris-kutulari {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .giris-kutusu {
+                width: 100%;
+                max-width: 350px;
+            }
+
+            .pin-main-title {
+                font-size: 2em;
+            }
+
+            .giris-baslik {
+                font-size: 1.5em;
+            }
+
+            .grid {
+                gap: 12px;
+            }
+
+            .main-title {
+                font-size: 1.8em;
+            }
+
+            .module {
+                padding: 18px 15px;
+            }
+
+            .module h3 {
+                font-size: 1.2em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal-icerik {
+                padding: 30px 20px;
+            }
+
+            .pin-input {
+                padding: 18px;
+                font-size: 1.1em;
+            }
+
+            .grid {
+                gap: 10px;
+            }
+
+            .main-title {
+                font-size: 1.6em;
+            }
+
+            .module {
+                padding: 15px 12px;
+            }
+
+            .module h3 {
+                font-size: 1.1em;
+            }
+
+            .module p {
+                font-size: 0.85em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ANA GİRİŞ EKRANI - 2 KUTUCUKLU -->
+    <div id="pin-container">
+        <div class="pin-header">
+            <h1 class="pin-main-title">USTA ECO PRO SYSTEM</h1>
+            <p class="pin-subtitle">Premium Mobilya Deneyimine Hoş Geldiniz</p>
+        </div>
+
+        <!-- 2 KUTUCUKLU GİRİŞ -->
+        <div class="giris-kutulari">
+            <!-- MÜŞTERİ GİRİŞ KUTUSU -->
+            <div class="giris-kutusu" onclick="musteriGirisGoster()">
+                <div class="giris-baslik">MÜŞTERİ GİRİŞİ</div>
+                <div class="giris-aciklama">
+                    Mevcut siparişlerinizi takip etmek ve kişisel asistanınıza erişmek için PIN kodunuzu kullanın.
+                </div>
+                <button class="giris-buton">🚀 Müşteri Girişi</button>
+            </div>
+
+            <!-- SİSTEM DENEYİMİ KUTUSU -->
+            <div class="giris-kutusu" onclick="sistemDeneyimiGiris()">
+                <div class="giris-baslik">SİSTEM DENEYİMİ</div>
+                <div class="giris-aciklama">
+                    Sistemimizin tüm özelliklerini deneyimlemek için sistem deneyimine giriş yapın.
+                </div>
+                <button class="giris-buton">🎯 Sistem Deneyimi</button>
+            </div>
+        </div>
+
+        <div style="margin-top: 40px; font-size: 0.9em; color: #333; text-align: center;">
+            <p>PIN kodunuzu unuttuysanız, lütfen müşteri hizmetlerimizle iletişime geçin.</p>
+        </div>
+    </div>
+
+    <!-- MÜŞTERİ GİRİŞ MODALI -->
+    <div id="musteri-modal">
+        <div class="modal-icerik">
+            <div class="modal-baslik">Müşteri Girişi</div>
+            <p style="color: #666; margin-bottom: 20px; font-weight: 600;">Lütfen size özel PIN kodunuzu girin</p>
+            
+            <input type="text" id="pinInput" class="pin-input" placeholder="PIN kodunuz" maxlength="6" autocomplete="off">
+            
+            <div id="loadingPin" class="loading">Müşteri bilgileriniz doğrulanıyor...</div>
+            
+            <div class="modal-butonlar">
+                <button class="modal-buton secondary" onclick="modalKapat()">İptal</button>
+                <button class="modal-buton primary" onclick="kontrolPIN()">Giriş Yap</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ECO SYSTEM ANA MENÜ -->
+    <div id="eco-system-container">
+        <!-- Turuncu Arka Plan -->
+        <div class="gold-background" id="goldBackground"></div>
+        <!-- Siyahlaşma Katmanı -->
+        <div class="black-overlay" id="blackOverlay"></div>
+        <!-- Menü Container -->
+        <div class="menu-container">
+            <div class="container" id="mainContainer">
+                <div class="header">
+                    <h1 class="main-title" id="mainTitle">UstaPRO EcoSYSTEM</h1>
+                </div>
+                
+                <div class="grid">
+                    <div class="module" id="module1" onclick="openModule('fiyatla')">
+                        <h3>USTA FİYATLA</h3>
+                        <p>Ürün ve Aksesuarlarla Tahmini Fiyat Belirleme</p>
+                    </div>
+                    
+                    <div class="module" id="module2" onclick="openModule('rehber')">
+                        <h3>USTA REHBER</h3>
+                        <p>Tüm Bileşenler Hakkında Detaylı Bilgi Platformu</p>
+                    </div>
+                    
+                    <div class="module" id="module3" onclick="openModule('3D')">
+                        <h3>USTA 3D</h3>
+                        <p>Artırılmış Gerçeklik Demo Tanıtım Platformu</p>
+                    </div>
+                    
+                    <div class="module" id="module4" onclick="openModule('sosyal')">
+                        <h3>USTA SOSYAL</h3>
+                        <p>Sosyal Medya Ağları Platformu</p>
+                    </div>
+                    
+                    <div class="module" id="module5" onclick="openAsistan()">
+                        <h3>USTA ASİSTAN</h3>
+                        <p>Siparişlerin Anlık Takip Edilebileceği Asistan Platformu</p>
+                    </div>
+                    
+                    <div class="module" id="module6" onclick="openModule('aı')">
+                        <h3>USTA AI</h3>
+                        <p>Yapay Zeka Destekli Akıllı Asistan Platformu</p>
+                    </div>
+                    
+                    <div class="module" id="module7" onclick="openModule('vizyon')">
+                        <h3>USTA VİZYON</h3>
+                        <p>Satış Sonrası Hizmetlerin Sunulduğu Platform</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzDPuJez8LLsaogUL9_wis9ztm6HCr3GShqyLUBJoU6T2WQ8kS1L3CtqmVh4LMxc42S/exec';
+        let currentCustomer = null;
+        let currentSpeech = null;
+        let blackOverlayInterval = null;
+        let userType = null;
+
+        // 10 FARKLI RASTGELE KARŞILAMA CÜMLESİ - MÜŞTERİ GİRİŞİ İÇİN
+        const greetingMessages = [ 
+            "Merhaba {isim}! UstaPRO EcoSYSTEM'e hoş geldin. Kişisel asistanın olarak yanındayım. Menülerden birini seç ve premium mobilya deneyimine başla!",
+            
+            "Selam {isim}! UstaPRO'nun dijital dünyasına hoş geldin. Burada hayalindeki mobilyaları keşfedeceksin. Hangi modülü denemek istersin?",
+            
+            "Merhaba {isim}! UstaPRO EcoSYSTEM ailesine katıldığın için mutluyuz. Akıllı asistan teknolojimizle tanış ve mobilya deneyimini zirveye taşı!",
+            
+            "Hey {isim}! Premium mobilya dünyamıza hoş geldin. Kişisel rehberin olarak buradayım. Hangi hizmetimizle başlamak istersin?",
+            
+            "Merhaba {isim}! UstaPRO'nun sürdürülebilir ahşap evrenine hoş geldin. Dijital demo sistemimizde keşfe çıkmaya hazır mısın?",
+            
+            "Selam {isim}! UstaPRO EcoSYSTEM'in yenilikçi tasarım stüdyosuna hoş geldin. Hayallerini gerçeğe dönüştürmek için buradayız!",
+            
+            "Merhaba {isim}! Akıllı mobilya teknolojilerinin sıra dışı dünyasına hoş geldin. Kişisel asistanın olarak yanındayım, başlayalım mı?",
+            
+            "Hey {isim}! UstaPRO'nun lüks tasarım evrenine hoş geldin. Dijital demo sistemimizde istediğin modülü seç ve deneyime başla!",
+            
+            "Merhaba {isim}! UstaPRO EcoSYSTEM'in premium hizmet ailesine hoş geldin. Mobilya deneyimini en üst seviyeye taşımak için hazırız!",
+            
+            "Selam {isim}! Dijital zanaatkarlık ve yapay zeka buluşmasına hoş geldin. UstaPRO farkını hemen deneyimlemeye başlayalım!"
+        ];
+
+        // STANDART SİSTEM DENEYİMİ KARŞILAMA CÜMLESİ
+        const sistemDeneyimiGreeting = "Merhaba! UstaPRO'ya hoş geldiniz. Bu sürümde tüm modülleri test edebilir,inceleyebilir ve artırılmış gerçeği keşfedebilirsiniz. Hemen bir menü seçin ve Usta farkını deneyimleyin!";
+
+        // BURCU ÖZSOY SİSTEM DENEYİMİ MÜŞTERİSİ
+        const sistemDeneyimiMusteri = {
+            fullName: "BURCU ÖZSOY",
+            ad: "BURCU",
+            soyad: "ÖZSOY",
+            pin: "SISTEM123"
+        };
+
+        // MÜŞTERİ GİRİŞ MODALINI GÖSTER
+        function musteriGirisGoster() {
+            document.getElementById('musteri-modal').style.display = 'flex';
+            document.getElementById('pinInput').focus();
+        }
+
+        // MODALI KAPAT
+        function modalKapat() {
+            document.getElementById('musteri-modal').style.display = 'none';
+            document.getElementById('pinInput').value = '';
+            document.getElementById('loadingPin').style.display = 'none';
+        }
+
+        // SİSTEM DENEYİMİ GİRİŞİ
+        function sistemDeneyimiGiris() {
+            userType = 'demo';
+            currentCustomer = sistemDeneyimiMusteri;
+            openEcoSystem();
+        }
+
+        // PIN KONTROL
+        async function kontrolPIN() {
+            const pin = document.getElementById('pinInput').value.trim().toUpperCase();
+            const loadingElement = document.getElementById('loadingPin');
+
+            if (!pin) {
+                alert('Lütfen PIN kodunuzu girin!');
+                return;
+            }
+
+            if (pin.length !== 6) {
+                alert('PIN kodunuz 6 haneli olmalıdır!');
+                return;
+            }
+
+            loadingElement.style.display = 'block';
+
+            try {
+                const response = await fetch(`${WEB_APP_URL}?pin=${encodeURIComponent(pin)}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    userType = 'customer';
+                    currentCustomer = {
+                        ad: data.customerName.split(' ')[0],
+                        soyad: data.customerName.split(' ').slice(1).join(' '),
+                        fullName: data.customerName,
+                        pin: pin
+                    };
+                    modalKapat();
+                    openEcoSystem();
+                } else {
+                    alert('Hata: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Hata:', error);
+                alert('Bağlantı hatası! Lütfen internet bağlantınızı kontrol edin.');
+            } finally {
+                loadingElement.style.display = 'none';
+                document.getElementById('pinInput').value = '';
+            }
+        }
+
+        // RASTGELE KARŞILAMA MESAJI SEÇİCİ
+        function getRandomGreeting(isim) {
+            const randomIndex = Math.floor(Math.random() * greetingMessages.length);
+            return greetingMessages[randomIndex].replace(/{isim}/g, isim);
+        }
+
+        // MENÜ ÖĞELERİNİ GÖSTER
+        function showMenuItems() {
+            const mainContainer = document.getElementById('mainContainer');
+            const mainTitle = document.getElementById('mainTitle');
+            const modules = document.querySelectorAll('.module');
+            
+            mainContainer.classList.add('visible');
+            
+            setTimeout(() => {
+                mainTitle.classList.add('visible');
+            }, 500);
+            
+            modules.forEach((module, index) => {
+                setTimeout(() => {
+                    module.classList.add('visible');
+                }, 800 + (index * 200));
+            });
+        }
+
+        // SİYAHLAŞMA ANİMASYONU
+function startBlackOverlayAnimation() {
+    const blackOverlay = document.getElementById('blackOverlay');
+    let height = 0;
+    const totalSteps = 100;
+    const stepDuration = 70; // 100% / 14.30% ≈ 7 saniye, 7000ms / 100 ≈ 70ms
+
+    blackOverlayInterval = setInterval(() => {
+        height += 1;
+        blackOverlay.style.height = height + '%';
+
+        if (height === 100) {
+            showMenuItems();
+            clearInterval(blackOverlayInterval);
+        }
+    }, stepDuration);
+}
+
+        // ECO SYSTEM AÇ
+        function openEcoSystem() {
+            document.getElementById('pin-container').style.display = 'none';
+            const ecoContainer = document.getElementById('eco-system-container');
+            ecoContainer.style.display = 'block';
+
+            // SESLİ KARŞILAMA
+            let greetingMessage = "";
+            if (userType === 'customer') {
+                // MÜŞTERİ: 10 farklı rastgele cümleden biri
+                greetingMessage = getRandomGreeting(currentCustomer.fullName);
+            } else {
+                // SİSTEM DENEYİMİ: Standart sistem deneyimi cümlesi
+                greetingMessage = sistemDeneyimiGreeting;
+            }
+            speakGreeting(greetingMessage);
+
+            // Siyahlaşma animasyonunu başlat
+            setTimeout(() => {
+                startBlackOverlayAnimation();
+            }, 500);
+        }
+
+        // SESLİ KARŞILAMA
+        function speakGreeting(text) {
+            if ('speechSynthesis' in window) {
+                if (currentSpeech) {
+                    window.speechSynthesis.cancel();
+                }
+                currentSpeech = new SpeechSynthesisUtterance(text);
+                currentSpeech.lang = 'tr-TR';
+                currentSpeech.rate = 0.85;
+                currentSpeech.volume = 1.0;
+                currentSpeech.pitch = 1.0;
+                window.speechSynthesis.speak(currentSpeech);
+            }
+        }
+
+        // USTA ASİSTAN AÇ - DÜZELTİLMİŞ VERSİYON
+        function openAsistan() {
+            // Responsive boyutlar
+            const width = Math.min(400, window.screen.width - 40);
+            const height = Math.min(700, window.screen.height - 100);
+            const left = (window.screen.width - width) / 2;
+            const top = (window.screen.height - height) / 2;
+            
+            if (userType === 'customer' && currentCustomer && currentCustomer.pin) {
+                // MÜŞTERİ - PIN ile giriş
+                window.open(`asistan.html?type=customer&pin=${currentCustomer.pin}`, 
+                          'UstaAsistan', 
+                          `width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`);
+            } else {
+                // SİSTEM DENEYİMİ - Sabit demo verileri
+                window.open(`asistan.html?type=demo`, 
+                          'UstaAsistan', 
+                          `width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`);
+            }
+        }
+
+        // DİĞER MODÜLLER
+        function openModule(moduleName) {
+            const width = Math.min(400, window.screen.width - 40);
+            const height = Math.min(700, window.screen.height - 100);
+            const left = (window.screen.width - width) / 2;
+            const top = (window.screen.height - height) / 2;
+            
+            window.open(moduleName + '.html', 
+                       moduleName, 
+                       `width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`);
+        }
+
+        // SAYFA KAPANIRKEN SESİ DURDUR
+        window.addEventListener('beforeunload', function() {
+            if (currentSpeech) {
+                window.speechSynthesis.cancel();
+            }
+            if (blackOverlayInterval) {
+                clearInterval(blackOverlayInterval);
+            }
+        });
+
+        // EVENT LISTENERS
+        document.getElementById('pinInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                kontrolPIN();
+            }
+        });
+
+        document.getElementById('pinInput').addEventListener('input', function(e) {
+            this.value = this.value.toUpperCase();
+        });
+
+        window.addEventListener('load', function() {
+            document.getElementById('pinInput').focus();
+        });
+    </script>
+</body>
+</html>

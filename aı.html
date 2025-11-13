@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Usta AI Asistan</title>
+    
+    <style>
+        :root {
+            --bg-deep: #0a0a0a;
+            --bg-card: #1a1a1a;
+            --bg-darker: #121212;
+            --text-white: #ffffff;
+            --text-muted: #888888;
+            --color-accent: #404040;
+            --color-mic: #666666;
+            --color-mic-active: #44cc44;
+            --color-user: #2d2d2d;
+            --color-ai: #333333;
+            --color-button: #444444;
+            --border-color: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            padding: 0;
+            background-color: var(--bg-deep);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            color: var(--text-white);
+            margin: 0;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        
+        #chat-container {
+            width: 100vw;
+            height: 100vh;
+            height: -webkit-fill-available;
+            max-width: 100%;
+            background-color: var(--bg-card);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+        
+        h1 {
+            background-color: var(--bg-darker);
+            color: var(--text-white);
+            padding: 20px 8px;
+            margin: 0;
+            font-size: 1.4em;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        #chat-box {
+            flex: 1;
+            padding: 15px 12px;
+            overflow-y: auto;
+            background-color: var(--bg-deep);
+            display: flex;
+            flex-direction: column;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+        
+        .message {
+            margin-bottom: 14px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 88%;
+            line-height: 1.5;
+            word-wrap: break-word;
+            font-size: 1em;
+            animation: fadeIn 0.3s ease-in;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message {
+            background-color: var(--color-user);
+            margin-left: auto;
+            margin-right: 5px;
+            color: var(--text-white);
+            border-bottom-right-radius: 6px;
+        }
+        
+        .ai-message {
+            background-color: var(--color-ai);
+            margin-right: auto;
+            margin-left: 5px;
+            color: var(--text-white);
+            border-bottom-left-radius: 6px;
+            font-weight: 500;
+        }
+        
+        #input-area {
+            display: flex;
+            padding: 15px 12px;
+            padding-bottom: calc(15px + env(safe-area-inset-bottom, 0px));
+            border-top: 1px solid var(--border-color);
+            gap: 8px;
+            background: var(--bg-card);
+            flex-shrink: 0;
+            align-items: center;
+            position: sticky;
+            bottom: 0;
+        }
+        
+        #questionInput {
+            flex: 1;
+            padding: 14px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 16px; /* iOS zoom önlemi */
+            background-color: var(--bg-darker);
+            color: var(--text-white);
+            min-width: 0;
+            font-family: inherit;
+            transform: translateZ(0);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        #questionInput:focus {
+            outline: none;
+            border-color: var(--color-mic-active);
+        }
+        
+        #questionInput:disabled {
+            background-color: var(--color-user);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+        
+        #askButton, #micButton {
+            padding: 14px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: var(--text-white);
+            font-size: 0.95em;
+            white-space: nowrap;
+            flex-shrink: 0;
+            min-height: 50px;
+            min-width: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--color-button);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        #askButton:active:not(:disabled), 
+        #micButton:active:not(:disabled) {
+            transform: scale(0.95);
+            background-color: var(--color-mic);
+        }
+        
+        #micButton {
+            background-color: var(--color-mic);
+        }
+        
+        #micButton:active:not(:disabled) {
+            background-color: var(--color-mic-active);
+        }
+        
+        #micButton.active {
+            background-color: var(--color-mic-active);
+        }
+        
+        button:disabled {
+            background-color: var(--color-user) !important;
+            cursor: not-allowed;
+            opacity: 0.5;
+            transform: none !important;
+        }
+        
+        #status {
+            text-align: center;
+            font-size: 0.9em;
+            color: var(--text-muted);
+            padding: 10px 12px;
+            min-height: 22px;
+            word-break: break-word;
+            background: var(--bg-card);
+            flex-shrink: 0;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        #mic-activation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 20px;
+            background-color: var(--bg-darker);
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+        
+        #activateMicBtn {
+            background-color: var(--color-mic);
+            color: var(--text-white);
+            border: none;
+            border-radius: 25px;
+            padding: 16px 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            min-height: 55px;
+            font-weight: 600;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        #activateMicBtn:active {
+            background-color: var(--color-mic-active);
+            transform: scale(0.95);
+        }
+        
+        #activateMicBtn.active {
+            background-color: var(--color-mic-active);
+        }
+        
+        #mic-activation p {
+            margin-top: 12px;
+            font-size: 0.9em;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .typing-indicator {
+            display: inline-block;
+            margin-left: 8px;
+        }
+        
+        .typing-dot {
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background-color: var(--text-white);
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+
+        /* KLAVYE AÇIKKEN LAYOUT */
+        @media (max-height: 500px) {
+            #chat-box {
+                flex: 1;
+                max-height: 60vh;
+                padding-bottom: 10px;
+            }
+            
+            #input-area {
+                position: sticky;
+                bottom: 0;
+                background: var(--bg-card);
+                border-top: 2px solid var(--border-color);
+            }
+        }
+
+        /* LANDSCAPE MOD */
+        @media (orientation: landscape) and (max-height: 400px) {
+            #chat-container {
+                height: 100vh;
+            }
+            
+            #chat-box {
+                max-height: 55vh;
+                padding: 10px 12px;
+            }
+            
+            .message {
+                margin-bottom: 10px;
+                padding: 10px 14px;
+                font-size: 0.9em;
+                max-width: 90%;
+            }
+            
+            #mic-activation {
+                padding: 15px 20px;
+            }
+        }
+
+        /* KÜÇÜK EKRANLAR */
+        @media (max-width: 360px) {
+            h1 {
+                padding: 18px 8px;
+                font-size: 1.3em;
+            }
+            
+            #chat-box {
+                padding: 10px 8px;
+            }
+            
+            .message {
+                padding: 10px 14px;
+                font-size: 0.9em;
+                max-width: 92%;
+            }
+            
+            #input-area {
+                padding: 10px 8px;
+                gap: 6px;
+            }
+            
+            #questionInput {
+                padding: 12px 16px;
+                font-size: 16px;
+            }
+            
+            #askButton, #micButton {
+                padding: 12px;
+                font-size: 0.85em;
+                min-height: 48px;
+                min-width: 48px;
+            }
+            
+            #mic-activation {
+                padding: 20px 15px;
+            }
+        }
+
+        /* iOS SAFARI ÖZEL */
+        @supports (-webkit-touch-callout: none) {
+            #chat-container {
+                height: -webkit-fill-available;
+            }
+            
+            body {
+                min-height: -webkit-fill-available;
+            }
+            
+            #questionInput {
+                font-size: 16px; /* Zoom önleme */
+            }
+        }
+
+        /* ANDROID CHROME ÖZEL */
+        @supports not (-webkit-touch-callout: none) {
+            #input-area {
+                padding-bottom: calc(15px + 10px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <h1>USTA AI</h1>
+    
+    <div id="mic-activation">
+        <button id="activateMicBtn">🎤 Mikrofonu Etkinleştir</button>
+        <p>Sesli soru sormak için mikrofon erişimine izin verin</p>
+    </div>
+    
+    <div id="chat-box">
+        <div class="message ai-message">
+            Merhaba! Ben Usta Ahşap tarafından geliştirilen yapay Zeka Destekli Dijital İçerik Asistanınızım. Lütfen cevabım tamamlandıktan sonra yeni soru sorun. İşbirliğiniz için teşekkür ederim! Nasıl yardımcı olabilirim?
+        </div>
+    </div>
+    
+    <p id="status">Hazır</p>
+    
+    <div id="input-area">
+        <input type="text" id="questionInput" placeholder="Sorunuzu yazın veya mikrofonu kullanın..." autocomplete="off">
+        <button id="micButton">🎤</button>
+        <button id="askButton">Gönder</button>
+    </div>
+</div>
+
+<script>
+    const GEMINI_API_KEY = "AIzaSyB40c3bIGOnG4jdZuZ2h2BzhP9_KY8wVp4";
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+    
+    const chatBox = document.getElementById('chat-box');
+    const questionInput = document.getElementById('questionInput');
+    const statusMessage = document.getElementById('status');
+    const askButton = document.getElementById('askButton');
+    const micButton = document.getElementById('micButton');
+    const activateMicBtn = document.getElementById('activateMicBtn');
+    const micActivation = document.getElementById('mic-activation');
+
+    let isSpeaking = false;
+    let isMicActive = false;
+    let isProcessing = false;
+    let recognition = null;
+    let currentController = null;
+    let currentUtterance = null;
+    
+    const SYSTEM_PROMPT = "Sen Usta AI adında bir yapay zeka asistanısın. Kısa, net ve öz cevaplar ver. Doğal, samimi ve yardımcı bir dil kullan. Cevapların anlaşılır olsun.";
+    
+    const GREETING_WORDS = ['selam', 'merhaba', 'nasılsın', 'naber', 'iyi günler', 'günaydın', 'iyi akşamlar', 'hey', 'hi', 'hello'];
+    const FIXED_GREETING_RESPONSE = "Merhaba. Ben Usta Ahşap tarafından geliştirilen yapay Zeka Destekli Dijital İçerik Asistanınızım. Size yardımcı Olmak İçin Buradayım.";
+
+    // MOBİL TESPİTİ
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isAndroid = /Android/.test(navigator.userAgent);
+
+    window.addEventListener('load', function() {
+        initializeApp();
+    });
+
+    function initializeApp() {
+        questionInput.focus();
+        scrollToBottom();
+        
+        // Mobil cihaz için optimize
+        if (isMobile) {
+            setupMobileOptimizations();
+        }
+        
+        // Klavye event'leri
+        setupKeyboardHandlers();
+    }
+
+    function setupMobileOptimizations() {
+        // Android için memory management
+        if (isAndroid) {
+            setupAndroidOptimizations();
+        }
+        
+        // iOS için safari optimizasyonları
+        if (isIOS) {
+            setupIOSOptimizations();
+        }
+        
+        statusMessage.textContent = "Mobil cihaz algılandı. Mikrofonu etkinleştirin.";
+    }
+
+    function setupAndroidOptimizations() {
+        // Memory cleanup interval
+        const cleanupInterval = setInterval(() => {
+            if (!isProcessing && !isSpeaking && !isMicActive) {
+                gentleCleanup();
+            }
+        }, 45000); // 45 saniyede bir
+        
+        // Page visibility cleanup
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                gentleCleanup();
+            }
+        });
+    }
+
+    function setupIOSOptimizations() {
+        // iOS için safari-specific ayarlar
+        questionInput.style.fontSize = '16px';
+        
+        // iOS'ta input focus yönetimi
+        questionInput.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            this.focus();
+        }, { passive: false });
+    }
+
+    function setupKeyboardHandlers() {
+        // Enter tuşu
+        questionInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !isProcessing) {
+                e.preventDefault();
+                sendPrompt();
+            }
+        });
+
+        // Klavye açılınca/kapanınca
+        window.addEventListener('resize', function() {
+            setTimeout(() => {
+                scrollToBottom();
+            }, 300);
+        });
+    }
+
+    function checkMicrophoneSupport() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            return { 
+                supported: false, 
+                reason: "Tarayıcınız ses tanımayı desteklemiyor." 
+            };
+        }
+        
+        // iOS Safari'de sınırlı destek
+        if (isIOS && /Safari/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent)) {
+            return { 
+                supported: false, 
+                reason: "iOS Safari'de ses tanıma desteği sınırlı. Chrome kullanmanızı öneririz." 
+            };
+        }
+        
+        return { supported: true };
+    }
+
+    function addMessage(text, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender === 'user' ? 'user-message' : 'ai-message'}`;
+        messageDiv.textContent = text;
+        chatBox.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    function showTypingIndicator() {
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message ai-message';
+        typingDiv.id = 'typing-indicator';
+        typingDiv.innerHTML = 'Cevap hazırlanıyor<span class="typing-indicator"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span>';
+        chatBox.appendChild(typingDiv);
+        scrollToBottom();
+    }
+
+    function hideTypingIndicator() {
+        const typingIndicator = document.getElementById('typing-indicator');
+        if (typingIndicator) {
+            typingIndicator.remove();
+        }
+    }
+
+    function scrollToBottom() {
+        setTimeout(() => {
+            chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: 'smooth' });
+        }, 100);
+    }
+
+    function stopSpeaking() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+        if (currentUtterance) {
+            currentUtterance = null;
+        }
+        isSpeaking = false;
+    }
+
+    function speakResponse(text) {
+        stopSpeaking();
+        
+        if ('speechSynthesis' in window) {
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            currentUtterance.lang = 'tr-TR';
+            currentUtterance.rate = 0.9;
+            currentUtterance.volume = 1.0;
+            currentUtterance.pitch = 1.0;
+            
+            currentUtterance.onend = () => { 
+                currentUtterance = null;
+                isSpeaking = false;
+            };
+            
+            currentUtterance.onerror = () => {
+                currentUtterance = null;
+                isSpeaking = false;
+            };
+            
+            isSpeaking = true;
+            window.speechSynthesis.speak(currentUtterance);
+        }
+    }
+
+    function updateUIForProcessing(processing) {
+        isProcessing = processing;
+        
+        if (processing) {
+            askButton.disabled = true;
+            micButton.disabled = true;
+            questionInput.disabled = true;
+            questionInput.placeholder = "Cevap hazırlanıyor...";
+            statusMessage.textContent = "Cevap hazırlanıyor...";
+        } else {
+            askButton.disabled = false;
+            micButton.disabled = !isMicActive;
+            questionInput.disabled = false;
+            questionInput.placeholder = "Sorunuzu yazın veya mikrofonu kullanın...";
+            statusMessage.textContent = "Hazır";
+        }
+    }
+
+    function isGreetingMessage(message) {
+        const lowerMessage = message.toLowerCase().trim();
+        return GREETING_WORDS.some(word => lowerMessage.includes(word));
+    }
+
+    function enforceEightSentences(text) {
+        if (!text) return "Cevap alınamadı. Lütfen tekrar deneyin.";
+        
+        const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+        
+        if (sentences.length <= 8) {
+            return text;
+        }
+        
+        const completeSentences = [];
+        let currentSentence = '';
+        
+        for (let i = 0; i < sentences.length && completeSentences.length < 8; i++) {
+            currentSentence = sentences[i].trim();
+            if (currentSentence.length > 10) {
+                completeSentences.push(currentSentence + '.');
+            }
+        }
+        
+        return completeSentences.join(' ');
+    }
+
+    async function sendPrompt(promptText = questionInput.value) {
+        if (!promptText.trim() || isProcessing) {
+            return;
+        }
+        
+        stopSpeaking();
+        gentleCleanup();
+        
+        currentController = new AbortController();
+        updateUIForProcessing(true);
+        
+        addMessage(promptText, 'user');
+        questionInput.value = '';
+        
+        if (isGreetingMessage(promptText)) {
+            hideTypingIndicator();
+            addMessage(FIXED_GREETING_RESPONSE, 'ai');
+            speakResponse(FIXED_GREETING_RESPONSE);
+            updateUIForProcessing(false);
+            currentController = null;
+            questionInput.focus();
+            return;
+        }
+        
+        showTypingIndicator();
+
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        try {
+            const payload = {
+                contents: [{
+                    parts: [{
+                        text: SYSTEM_PROMPT + " Kullanıcı sorusu: " + promptText
+                    }]
+                }],
+                generationConfig: {
+                    temperature: 0.7,
+                    topK: 40,
+                    topP: 0.95,
+                    maxOutputTokens: 800,
+                }
+            };
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload),
+                signal: currentController.signal
+            });
+
+            if (!response.ok) {
+                throw new Error(`API hatası: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            if (!data.candidates || !data.candidates[0]) {
+                throw new Error("API'den geçersiz yanıt alındı");
+            }
+
+            const geminiResponse = data.candidates[0].content.parts[0].text;
+
+            if (!geminiResponse) {
+                throw new Error("Model yanıt vermedi");
+            }
+            
+            const finalResponse = enforceEightSentences(geminiResponse);
+            
+            hideTypingIndicator();
+            addMessage(finalResponse, 'ai');
+            speakResponse(finalResponse);
+
+        } catch (error) {
+            console.error("Hata:", error);
+            hideTypingIndicator();
+            
+            if (error.name === 'AbortError') {
+                addMessage("İstek iptal edildi.", 'ai');
+            } else {
+                let errorMessage = "Üzgünüm, teknik bir sorun oluştu. Lütfen tekrar deneyin.";
+                addMessage(errorMessage, 'ai');
+            }
+        } finally {
+            updateUIForProcessing(false);
+            currentController = null;
+            questionInput.focus();
+        }
+    }
+    
+    function activateMicrophone() {
+        const supportCheck = checkMicrophoneSupport();
+        if (!supportCheck.supported) {
+            statusMessage.textContent = supportCheck.reason;
+            return;
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRecognition();
+        recognition.lang = 'tr-TR';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        recognition.continuous = false;
+        
+        // Android için optimize
+        if (isAndroid) {
+            recognition.continuous = false;
+        }
+        
+        recognition.onstart = () => {
+            statusMessage.textContent = "Mikrofon etkin! Konuşun...";
+            isMicActive = true;
+            micActivation.style.display = 'none';
+            micButton.disabled = false;
+            micButton.classList.add('active');
+            activateMicBtn.textContent = "🎤 Mikrofon Etkin";
+            activateMicBtn.classList.add('active');
+        };
+
+        recognition.onresult = (event) => {
+            const speechResult = event.results[0][0].transcript;
+            questionInput.value = speechResult;
+            statusMessage.textContent = "Ses algılandı";
+            if (!isProcessing) {
+                sendPrompt(speechResult);
+            }
+        };
+
+        recognition.onerror = (event) => {
+            if (event.error === 'not-allowed') {
+                micActivation.style.display = 'flex';
+                statusMessage.textContent = "Mikrofon erişimi reddedildi.";
+                activateMicBtn.textContent = "🎤 Mikrofonu Etkinleştir";
+                activateMicBtn.classList.remove('active');
+                micButton.classList.remove('active');
+                isMicActive = false;
+            } else if (event.error === 'no-speech') {
+                statusMessage.textContent = "Ses algılanmadı. Tekrar deneyin.";
+            }
+        };
+
+        recognition.onend = () => {
+            statusMessage.textContent = "Hazır";
+        };
+
+        // Android timeout
+        if (isAndroid) {
+            recognition.onspeechstart = () => {
+                setTimeout(() => {
+                    if (recognition) {
+                        recognition.stop();
+                    }
+                }, 10000);
+            };
+        }
+
+        try {
+            recognition.start();
+        } catch(e) {
+            statusMessage.textContent = "Mikrofon başlatılamadı";
+        }
+    }
+    
+    micButton.addEventListener('click', () => {
+        if (!isMicActive) {
+            activateMicrophone();
+            return;
+        }
+        
+        if (isProcessing) {
+            statusMessage.textContent = "Lütfen önceki cevabın bitmesini bekleyin";
+            return;
+        }
+        
+        stopSpeaking();
+        
+        statusMessage.textContent = "Dinleniyor...";
+        askButton.disabled = true;
+        micButton.disabled = true;
+
+        recognition.onresult = (event) => {
+            const speechResult = event.results[0][0].transcript;
+            questionInput.value = speechResult;
+            statusMessage.textContent = "Ses algılandı";
+            micButton.disabled = false;
+            askButton.disabled = false;
+            if (!isProcessing) {
+                sendPrompt(speechResult);
+            }
+        };
+
+        recognition.onerror = (event) => {
+            micButton.disabled = false;
+            askButton.disabled = false;
+            statusMessage.textContent = "Hazır";
+        };
+
+        recognition.onend = () => {
+            micButton.disabled = false;
+            askButton.disabled = false;
+            statusMessage.textContent = "Hazır";
+        };
+
+        try {
+            recognition.start();
+        } catch(e) {
+            statusMessage.textContent = "Mikrofon hatası";
+            micButton.disabled = false;
+            askButton.disabled = false;
+        }
+    });
+
+    activateMicBtn.addEventListener('click', activateMicrophone);
+
+    askButton.addEventListener('click', function() {
+        if (!isProcessing) {
+            sendPrompt();
+        }
+    });
+
+    // GENTLE CLEANUP - Çalışan şeyleri bozmadan
+    function gentleCleanup() {
+        if (recognition && !isMicActive) {
+            try {
+                recognition.stop();
+            } catch (e) {}
+            recognition = null;
+        }
+        
+        if (currentController && !isProcessing) {
+            try {
+                currentController.abort();
+            } catch (e) {}
+            currentController = null;
+        }
+        
+        if (!isSpeaking) {
+            stopSpeaking();
+        }
+    }
+
+    // SAYFA KAPANIRKEN TEMİZLİK
+    window.addEventListener('beforeunload', gentleCleanup);
+    window.addEventListener('pagehide', gentleCleanup);
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            gentleCleanup();
+        }
+    });
+
+    // TOUCH EVENT OPTIMIZATION
+    document.addEventListener('touchstart', function() {}, {passive: true});
+
+</script>
+</body>
+</html>

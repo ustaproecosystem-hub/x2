@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Usta AI</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        body { 
+            background: #ffffff;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+            font-family: Arial, sans-serif;
+            transition: background 0.5s ease;
+        }
+        
+        body.black-bg {
+            background: #000000;
+        }
+        
+        .letter-container {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            z-index: 10;
+            position: relative;
+            flex-wrap: wrap;
+        }
+        
+        .letter {
+            font-size: 4em;
+            font-weight: 900;
+            color: #333333;
+            opacity: 0;
+            transform: scale(3);
+            text-shadow: 0 0 15px rgba(51, 51, 51, 0.5);
+            animation: letterAppear 0.8s ease-out forwards;
+            font-family: Arial, sans-serif;
+            position: relative;
+        }
+        
+        @keyframes letterAppear {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .space {
+            width: 20px;
+        }
+        
+        /* EL YAZISI STİLİ */
+        .handwriting-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            z-index: 10;
+            position: relative;
+            transform: translateY(-10px);
+            flex-wrap: wrap;
+        }
+        
+        .handwriting-char {
+            font-size: 1.5em;
+            color: #333333;
+            font-family: 'Brush Script MT', cursive;
+            opacity: 0;
+            transform: translateY(10px);
+            font-style: italic;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            animation: charAppear 0.3s ease-out forwards;
+            margin: 0 2px;
+        }
+        
+        @keyframes charAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* AKTİVE ET BUTONU */
+        .activate-btn {
+            background: linear-gradient(135deg, #333333, #555555);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: 20px;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: btnAppear 0.5s ease-out 5s forwards;
+            z-index: 10;
+            position: relative;
+            box-shadow: 0 0 15px rgba(51, 51, 51, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .activate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(51, 51, 51, 0.6);
+        }
+        
+        @keyframes btnAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* SİYAH GEÇİŞ EFEKTİ */
+        .screen-divider {
+            position: absolute;
+            top: 0;
+            left: -10px;
+            width: 10px;
+            height: 100%;
+            background: #000000;
+            box-shadow: 
+                0 0 0 5px #000000,
+                0 0 20px 5px rgba(0, 0, 0, 0.8);
+            z-index: 5;
+        }
+        
+        .screen-divider.active {
+            animation: screenDivide 2s ease-in-out forwards;
+        }
+        
+        @keyframes screenDivide {
+            0% { 
+                left: -10px;
+                box-shadow: 
+                    0 0 0 5px #000000,
+                    0 0 20px 5px rgba(0, 0, 0, 0.8);
+            }
+            100% { 
+                left: 100%;
+                box-shadow: 
+                    0 0 0 5px #000000,
+                    0 0 20px 5px rgba(0, 0, 0, 0.8);
+            }
+        }
+        
+        /* SİYAH TARAF */
+        .black-side {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 100%;
+            background: #000000;
+            z-index: 4;
+        }
+        
+        .black-side.active {
+            animation: blackExpand 2s ease-in-out forwards;
+        }
+        
+        @keyframes blackExpand {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* YAZI SİLME MASKESİ */
+        .text-mask {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            z-index: 6;
+            animation: textMaskSlide 2s ease-in-out forwards;
+        }
+        
+        @keyframes textMaskSlide {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        /* YAZI KAYBOLMA ANİMASYONU */
+        .fade-out {
+            animation: fadeOut 0.5s ease-in forwards;
+        }
+        
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+        }
+
+        /* SES EFEKTİ CONTAINER */
+        .audio-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 15;
+            opacity: 0;
+            display: none;
+            width: 90%;
+            max-width: 400px;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .centered-wave {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 100px;
+        }
+
+        .centered-bar {
+            width: 5px;
+            background: #333333;
+            border-radius: 2px;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        /* KARMA KARIŞIK BOY DAĞILIMI - SOLDA VE SAĞDA KISA */
+        .centered-bar:nth-child(1) { height: 15px; }
+        .centered-bar:nth-child(2) { height: 20px; }
+        .centered-bar:nth-child(3) { height: 55px; }
+        .centered-bar:nth-child(4) { height: 35px; }
+        .centered-bar:nth-child(5) { height: 75px; }
+        .centered-bar:nth-child(6) { height: 60px; }
+        .centered-bar:nth-child(7) { height: 45px; }
+        .centered-bar:nth-child(8) { height: 70px; }
+        .centered-bar:nth-child(9) { height: 50px; }
+        .centered-bar:nth-child(10) { height: 25px; }
+        .centered-bar:nth-child(11) { height: 18px; }
+        .centered-bar:nth-child(12) { height: 12px; }
+
+        /* HAREKETLİ DURUM */
+        .centered-bar.moving {
+            animation: fastWave 0.3s ease-in-out infinite alternate;
+        }
+
+        /* DAHA HIZLI ANİMASYON */
+        @keyframes fastWave {
+            0% { 
+                transform: scaleY(1);
+                opacity: 0.7;
+            }
+            100% { 
+                transform: scaleY(1.8);
+                opacity: 1;
+            }
+        }
+
+        /* KARMA KARIŞIK ANİMASYON GECİKMELERİ */
+        .centered-bar.moving:nth-child(1) { animation-delay: 0.02s; }
+        .centered-bar.moving:nth-child(2) { animation-delay: 0.05s; }
+        .centered-bar.moving:nth-child(3) { animation-delay: 0.2s; }
+        .centered-bar.moving:nth-child(4) { animation-delay: 0.1s; }
+        .centered-bar.moving:nth-child(5) { animation-delay: 0.3s; }
+        .centered-bar.moving:nth-child(6) { animation-delay: 0.25s; }
+        .centered-bar.moving:nth-child(7) { animation-delay: 0.15s; }
+        .centered-bar.moving:nth-child(8) { animation-delay: 0.28s; }
+        .centered-bar.moving:nth-child(9) { animation-delay: 0.18s; }
+        .centered-bar.moving:nth-child(10) { animation-delay: 0.08s; }
+        .centered-bar.moving:nth-child(11) { animation-delay: 0.04s; }
+        .centered-bar.moving:nth-child(12) { animation-delay: 0s; }
+
+        /* SES EFEKTİ YUKARI SAĞ KÖŞE - KÜÇÜK */
+        .audio-top-right {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 25;
+            opacity: 0;
+            display: none;
+            width: 100px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .mini-bar {
+            width: 3px;
+            background: #333333;
+            border-radius: 1px;
+            animation: miniWave 0.4s ease-in-out infinite alternate;
+        }
+
+        /* MİNİ BAR BOYLARI */
+        .mini-bar:nth-child(1) { height: 6px; animation-delay: 0s; }
+        .mini-bar:nth-child(2) { height: 10px; animation-delay: 0.1s; }
+        .mini-bar:nth-child(3) { height: 5px; animation-delay: 0.05s; }
+        .mini-bar:nth-child(4) { height: 8px; animation-delay: 0.15s; }
+        .mini-bar:nth-child(5) { height: 12px; animation-delay: 0.2s; }
+        .mini-bar:nth-child(6) { height: 7px; animation-delay: 0.1s; }
+
+        @keyframes miniWave {
+            0% { 
+                transform: scaleY(1);
+                opacity: 0.6;
+            }
+            100% { 
+                transform: scaleY(1.5);
+                opacity: 1;
+            }
+        }
+
+        /* MENÜ KUTULARI */
+        .menu-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            display: none;
+            opacity: 0;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .menu-box {
+            background: linear-gradient(135deg, #333333, #555555);
+            border: none;
+            padding: 15px 20px;
+            margin: 8px 0;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: boxAppear 0.6s ease-out forwards;
+        }
+
+        .menu-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            background: linear-gradient(135deg, #555555, #333333);
+        }
+
+        @keyframes boxAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* GERİ BUTONU */
+        .back-button {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(51, 51, 51, 0.9);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            z-index: 30;
+            display: none;
+            opacity: 0;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #333333;
+            transform: translateX(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+
+        .back-button.show {
+            display: block;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* İNTROYU GEÇ BUTONU */
+        .skip-intro-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(51, 51, 51, 0.9);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            z-index: 35;
+            display: none;
+            opacity: 0;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .skip-intro-btn:hover {
+            background: #333333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+
+        .skip-intro-btn.show {
+            display: block;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* İÇERİK EKRANI */
+        .content-screen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 20;
+            display: none;
+            opacity: 0;
+            width: 90%;
+            max-width: 600px;
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            color: white;
+        }
+
+        .content-text {
+            font-size: 1em;
+            line-height: 1.5;
+            color: #ffffff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* KUTUCUKLAR ALT ALTA */
+        .content-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        /* TÜM KUTUCUKLAR AYNI RENK */
+        .content-option {
+            background: linear-gradient(135deg, #333333, #555555);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .content-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            background: linear-gradient(135deg, #555555, #333333);
+        }
+
+        /* MOBİL UYUMLULUK İÇİN MEDIA QUERIES */
+        @media (max-width: 768px) {
+            .letter {
+                font-size: 3em;
+            }
+            
+            .handwriting-char {
+                font-size: 1.2em;
+            }
+            
+            .menu-box, .content-option {
+                padding: 12px;
+                font-size: 0.9em;
+            }
+            
+            .content-text {
+                font-size: 0.9em;
+            }
+            
+            .content-screen {
+                padding: 15px;
+                width: 95%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .letter {
+                font-size: 2.5em;
+            }
+            
+            .handwriting-char {
+                font-size: 1em;
+            }
+            
+            .menu-box, .content-option {
+                padding: 10px;
+                font-size: 0.85em;
+            }
+            
+            .content-text {
+                font-size: 0.85em;
+            }
+            
+            .activate-btn {
+                padding: 10px 25px;
+                font-size: 0.9em;
+            }
+            
+            .content-screen {
+                padding: 12px;
+                width: 98%;
+            }
+            
+            .back-button {
+                padding: 8px 12px;
+                font-size: 0.8em;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .letter {
+                font-size: 2em;
+            }
+            
+            .handwriting-char {
+                font-size: 0.9em;
+            }
+            
+            .menu-box, .content-option {
+                padding: 8px;
+                font-size: 0.8em;
+            }
+            
+            .content-text {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SİYAH TARAF -->
+    <div class="black-side" id="blackSide"></div>
+    
+    <!-- KESKİN SİYAH ÇİZGİ -->
+    <div class="screen-divider" id="screenDivider"></div>
+
+    <div class="letter-container" id="letterContainer">
+        <!-- Harfler JavaScript ile eklenecek -->
+    </div>
+    
+    <!-- EL YAZISI STİLİNDE YAZI -->
+    <div class="handwriting-container" id="handwritingContainer">
+        <!-- Harfler JavaScript ile tek tek eklenecek -->
+    </div>
+
+    <!-- AKTİVE ET BUTONU -->
+    <button class="activate-btn" id="activateBtn" onclick="activateSystem()">
+        Sistemi Aktive Et
+    </button>
+
+    <!-- İNTROYU GEÇ BUTONU -->
+    <button class="skip-intro-btn" id="skipIntroBtn" onclick="skipIntro()">İntroyu Geç</button>
+
+    <!-- SES EFEKTİ MERKEZ - GİZLİ -->
+    <div class="audio-container" id="audioContainer">
+        <div class="centered-wave">
+            <div class="centered-bar"></div>
+            <div class="centered-bar"></div>
+            <div class="centered-bar"></div>
+            <div class="centered-bar"></div>
+            <div class="centered-bar"></div>
+            <div class="centered-bar"></div>
+            <div class="centered-bar"></div>
+            <div class="centered-bar"></div>
+            <div class="centered-bar"></div>
+            <div class="centered-bar"></div>
+            <div class="centered-bar"></div>
+            <div class="centered-bar"></div>
+        </div>
+    </div>
+
+    <!-- SES EFEKTİ YUKARI SAĞ KÜÇÜK - GİZLİ -->
+    <div class="audio-top-right" id="audioTopRight">
+        <div class="mini-bar"></div>
+        <div class="mini-bar"></div>
+        <div class="mini-bar"></div>
+        <div class="mini-bar"></div>
+        <div class="mini-bar"></div>
+        <div class="mini-bar"></div>
+    </div>
+
+    <!-- GERİ BUTONU - GİZLİ -->
+    <button class="back-button" id="backButton" onclick="goBack()">← Geri</button>
+
+    <!-- ANA MENÜ KUTULARI - GİZLİ -->
+    <div class="menu-container" id="mainMenuContainer">
+        <div class="menu-box" style="animation-delay: 0.1s" data-category="gövde">GÖVDE</div>
+        <div class="menu-box" style="animation-delay: 0.2s" data-category="kapaklar">KAPAKLAR</div>
+        <div class="menu-box" style="animation-delay: 0.3s" data-category="aksesuarlar">AKSESUARLAR</div>
+        <div class="menu-box" style="animation-delay: 0.4s" data-category="gizli-aydinlatma">GİZLİ AYDINLATMA</div>
+        <div class="menu-box" style="animation-delay: 0.5s" data-category="camli-yuzeyler">CAMLI YÜZEYLER</div>
+        <div class="menu-box" style="animation-delay: 0.6s" data-category="aynali-yuzeyler">AYNALI YÜZEYLER</div>
+        <div class="menu-box" style="animation-delay: 0.7s" data-category="kumas-dokulu-alanlar">KUMAŞ DOKULU ALANLAR</div>
+        <div class="menu-box" style="animation-delay: 0.8s" data-category="diger-detaylar">DİĞER DETAYLAR</div>
+    </div>
+
+    <!-- İÇERİK EKRANI -->
+    <div class="content-screen" id="contentScreen">
+        <div class="content-text" id="contentText"></div>
+        <div class="content-options" id="contentOptions"></div>
+    </div>
+
+    <script>
+        let audioContext = null;
+        let currentMenu = 'main';
+        let menuHistory = [];
+        let currentSpeech = null;
+        let introSkipped = false;
+        let currentCategory = '';
+
+        // TAM İÇERİK VERİLERİ - EXCEL YAPISINA GÖRE
+        const contentData = {
+            // KARŞILAMA CÜMLESİ
+            'welcome': {
+                text: "Merhaba. Ben Usta EY AY. Yapay zeka destekli içerik kütüphaneciniz olarak, sizi mobilyanın en temel bileşenlerinden başlayıp en ince detaylarına uzanan bir yolculuğa davet ediyorum. Burada her seçim, her bilgi ve her detay; doğru tercihler yapmanız için hazırlanmış bir rehber olacak. Hazırsanız, ana bileşenlere geçelim.",
+                options: []
+            },
+
+            // ANA KATEGORİLER KARŞILAMA CÜMLESİ
+            'main-categories': {
+                text: "Ana bileşenleri sizin için derledik. En temel parça, gövde ile başlıyoruz. Hazırsanız, devam etmek için aşağıdaki sekmeye tıklayın!",
+                options: []
+            },
+
+            // GÖVDE KATEGORİSİ
+            'gövde': {
+                text: "Harika. Mobilyanın omurgasını oluşturan gövde, tüm parçaların güvenle birleşmesini sağlar. Sağlam bir gövde, uzun ömürlü kullanım ve kusursuz görünüm demektir. Bu gövdede genellikle iki malzeme kullanılır: Ham MDF ve MDF Lam. Ham MDF boyanabilme özelliği sayesinde daha esnek, kişiselleştirmeye açık ve sanatçının fırçasını bekleyen bir yüzey gibiyken; MDF Lam pratikliği, hazır estetiği ve seri kullanım avantajıyla öne çıkar. Biri özgürlüğün, diğeri hazır şıklığın temsilcisidir. Hangisinden devam etmek istersiniz?",
+                options: [
+                    { id: 'ham-mdf', text: 'HAM MDF' },
+                    { id: 'mdf-lam', text: 'MDF LAM' }
+                ]
+            },
+
+            // HAM MDF
+            'ham-mdf': {
+                text: "Ham MDF, mobilya gövdesi üretiminde en çok tercih edilen malzemelerden biridir. Yoğun lif yapısı ve homojen dokusu sayesinde pürüzsüz, sağlam ve kolay işlenebilir bir yüzey sunar. Bu özelliği, özellikle boya ve kaplama uygulamaları için ideal bir zemin hâline getirir. Ham MDF, yüzey bitişine göre iki temel seçenekte değerlendirilir: Mat uygulama ve Parlak uygulama. Bu noktada tercih tamamen sizin kullanım tarzınıza bağlıdır. Ürününüzü mat mı yoksa parlak yüzeyli olarak mı görmek istersiniz? Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: [
+                    { id: 'ham-mdf-mat', text: 'MAT' },
+                    { id: 'ham-mdf-parlak', text: 'PARLAK' }
+                ]
+            },
+
+            // HAM MDF MAT
+            'ham-mdf-mat': {
+                text: "Harika bir tercih yaptınız. Mat yüzeyler, günümüz mobilya tasarımında en çok aranan estetiklerden biridir. Işığı yansıtmayan yapısı sayesinde, sade ve dingin bir atmosfer oluşturur. Yüzeyin yumuşak dokusu, hem göze hem de ele sıcak bir his verir. Kullanım açısından mat yüzeylerin belirgin avantajları şunlardır: Parmak izi ve küçük çizikleri parlak yüzeylere göre çok daha az belli eder. Işık yansımalarını azaltarak daha homojen bir renk algısı sağlar. Bu noktada dilerseniz, mat yüzey uygulamalarında kullanılan farklı boya tekniklerine geçebiliriz: Düz Lake veya CNC İşlemeli Lake. Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: [
+                    { id: 'ham-mdf-mat-duz-lake', text: 'DÜZ LAKE' },
+                    { id: 'ham-mdf-mat-cnc-lake', text: 'CNC İŞLEMELİ LAKE' }
+                ]
+            },
+
+            // HAM MDF MAT DÜZ LAKE
+            'ham-mdf-mat-duz-lake': {
+                text: "Düz Lake. Net, yalın ve zamansız bir tercih. Düz Lake; pürüzsüz bir zemin üzerine uygulanan mat boya sistemidir. Herhangi bir desen, kabartma veya çerçeve formu bulunmaz — bu da yüzeyin tamamen sade bir karaktere sahip olmasını sağlar. Uygulamada kullanılan boyalar genellikle poliüretan veya akrilik esaslıdır ve yüksek kapatıcılık sunar. Bu tip yüzey, modern ve minimal çizgideki dolap, kapak veya panel uygulamaları için idealdir. Çünkü mat yapısı ışığı yansıtmaz, formu öne çıkarır ve ortamda görsel bütünlük sağlar. Avantajları: Pürüzsüz yüzey, çizgisel tasarımlarda mükemmel sonuç verir. Renk geçişleri ve tonlamalar homojen görünür. Bakımı kolaydır; nemli bezle silmek genellikle yeterlidir. Dikkat edilmesi gereken noktalar: Yüzey tamamen düz olduğu için uygulama kalitesi çok önemlidir; boya hataları kolayca fark edilir. Mat dokunun homojen kalması için üretim ortamında toz kontrolü yapılmalıdır. Ürün seçiminden mi devam etmek istersiniz sekmeye tıklayın veya geri tuşuna basın.",
+                options: []
+            },
+
+            // HAM MDF MAT CNC İŞLEMELİ LAKE
+            'ham-mdf-mat-cnc-lake': {
+                text: "CNC İşlemeli Mat Lake, teknoloji ve sanatı bir araya getirir. Yüzeyde açılan desenler, mat lake kaplama ile birleşerek eşsiz bir doku ve derinlik yaratır. Avantajları: Kişisellik: Sayısız desen seçeneği ile tamamen özgün ve size özel bir tasarım sunar. Dokunsal Zenginlik: Hem göze hitap eden desenleri hem de elinizle hissedebileceğiniz üç boyutlu bir yüzey sunar. Gizleme Kabiliyeti: Mat yüzey ve işlemeli desenler sayesinde toz, parmak izi ve minik çizikler neredeyse görünmez hale gelir. Dikkat Edilmesi Gerekenler: Temizlik: Desenlerin girintilerinin tozlanmaması için düzenli hafif temizlik önerilir. Maliyet: Standart yüzeylere kıyasla daha özel bir işçilik gerektirir. Ürün seçiminden mi devam etmek istersiniz sekmeye tıklayın veya geri tuşuna basın.",
+                options: []
+            },
+
+            // HAM MDF PARLAK
+            'ham-mdf-parlak': {
+                text: "Parlak Lake seçiminiz için sizi tebrik ederiz! Bu tercih, mekânınıza modern bir lüks ve ışıltılı bir karakter katacak. Işığı güçlü bir şekilde yansıtan bu yüzeyler, ortama derinlik hissi ve enerji getirir. Pürüzsüz dokusu, minimalist ve çağdaş tasarımların vazgeçilmezidir. Avantajları: Ferahlık ve Derinlik: Özellikle açık renklerde mekânı olduğundan daha geniş ve aydınlık gösterir. Şıklık ve Modernlik: Zamansız bir lüks sunar, mekânın estetik değerini yükseltir. Hijyen: Toz ve yüzeydeki partikülleri daha az belli eder, silinmesi ve temizlenmesi kolaydır. Dezavantajları: İz Gösterme: Parmak izi ve toz, mat yüzeylere kıyasla çok daha belirgindir, sık temizlik gerekebilir. Çizilmeye Duyarlılık: Yüzeydeki küçük çizikler daha kolay fark edilir. Bu noktada dilerseniz, parlak yüzey uygulamalarında kullanılan farklı boya tekniklerine geçebiliriz: Düz Lake veya CNC İşlemeli Lake. Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: [
+                    { id: 'ham-mdf-parlak-duz-lake', text: 'DÜZ LAKE' },
+                    { id: 'ham-mdf-parlak-cnc-lake', text: 'CNC İŞLEMELİ LAKE' }
+                ]
+            },
+
+            // HAM MDF PARLAK DÜZ LAKE
+            'ham-mdf-parlak-duz-lake': {
+                text: "Parlak Düz Lake. İhtişamı ve sadeliği bir araya getiren, cesur ve çağdaş bir tercih. Parlak Düz Lake, pürüzsüz bir zemin üzerine uygulanan yüksek parlaklıktaki lake boya sistemidir. Herhangi bir desen veya kabartma içermez; bunun yerine, derinlik ve hacim hissini saf yansıma ile yaratır. Uygulamada genellikle poliüretan esaslı boyalar kullanılır ve yüzeye ayna gibi bir son kat sağlanır. Bu tip yüzey, modern, lüks ve minimalist iç mekanlardaki dolap, kapak ve panel uygulamaları için idealdir. Çünkü parlak yapısı ışığı güçlü bir şekilde yansıtarak mekana hareket ve optik bir derinlik kazandırır. Avantajları: Işığı yansıtarak mekanı daha ferah ve geniş gösterir. Pürüzsüz yüzeyi, lüks ve çağdaş bir estetik sunar. Açık renklerde toz ve izleri nispeten daha az belli eder. Dikkat Edilmesi Gerekenler: Yüzeydeki parmak izi ve tozlar belirgin olabilir; düzenli temizlik gerektirir. Uygulama kalitesi çok önemlidir; boyadaki en ufak bir düzensizlik veya toz kalıntısı yansıma ile hemen fark edilebilir. Ürün seçiminden mi devam etmek istersiniz sekmeye tıklayın veya geri tuşuna basın.",
+                options: []
+            },
+
+            // HAM MDF PARLAK CNC İŞLEMELİ LAKE
+            'ham-mdf-parlak-cnc-lake': {
+                text: "Işığa adeta 'heykel' işleyecek bir yüzey seçtiniz. Bu, gelenekselliğin sınırlarını zorlayan, tamamen özgün bir tasarım manifestosudur. Parlak CNC İşlemeli Lake, yüksek parlaklıktaki lake yüzeyin, bilgisayar kontrollü makinelerle istenilen desende oyulmasıyla oluşur. Bu teknik, yüzeyde ışığın dans edeceği üç boyutlu bir tablo yaratır; desenin her bir noktası ışığı farklı açılarla yansıtarak büyüleyici bir derinlik ve hareket illüzyonu sağlar. Avantajları: Sınırsız Tasarım: Geometrik şekillerden organik desenlere kadar, hayal gücünüzle sınırlı, tamamen kişiye özel bir yüzey yaratılır. Dokunsal Deneyim: Görsel zenginliğe, elinizle hissedebileceğiniz bir doku ve üç boyutluluk hissi ekler. Gizleme Gücü: İşlemeli desenler, parlak yüzeyde oluşabilecek parmak izi ve minik çizikleri mükemmel şekilde kamufle eder. Dikkat Edilmesi Gerekenler: Detaylı oyma işlemleri, ekstra zaman ve özen gerektirir. Desenlerin girintilerinin, yumuşak bir fırça veya bezle düzenli olarak temizlenmesi önerilir. Bu sanatsal yüzeyi daha da detaylandırmak için seçeneklere ilerleyebilir veya 'Geri' diyerek farklı bir estetik arayışına yönelebilirsiniz.",
+                options: []
+            },
+
+            // MDF LAM
+            'mdf-lam': {
+                text: "MDF Lam'ın sıra dışı desen ve dokularla buluştuğu, adeta giydirilmiş bir yüzey dünyasına hoş geldiniz. Burada MDF'nin sağlam yapısı, laminat kaplamanın neredeyse sınırsız desen ve doku çeşitliliğiyle buluşur. Ahşabın sıcaklığını, mermerin ihtişamını veya betonun endüstriyel karakterini, özel bir dokunuşla mekanlarınıza taşıyabilirsiniz. Bu seçenek, hem görsel zenginlik hem de pratik dayanıklılık arayanlar için ideal bir köprüdür. Bu zengin dünyayı hangi yoldan keşfetmek istersiniz? Temiz ve modern çizgilerle Mat MDF Lam mı, yoksa lüks bir derinlik arayanlar için Parlak MDF Lam mı? Yolculuğunuza devam etmek için bu iki kapıdan birini seçin, ya da 'Geri' tuşuyla ana menüde farklı malzemeleri keşfedin.",
+                options: [
+                    { id: 'mdf-lam-mat', text: 'MAT' },
+                    { id: 'mdf-lam-parlak', text: 'PARLAK' }
+                ]
+            },
+
+            // MDF LAM MAT
+            'mdf-lam-mat': {
+                text: "Harika bir tercih yaptınız. Mat yüzeyler, günümüz mobilya tasarımında en çok aranan estetiklerden biridir. Işığı yansıtmayan yapısı sayesinde, sade ve dingin bir atmosfer oluşturur. Yüzeyin yumuşak dokusu, hem göze hem de ele sıcak bir his verir. Kullanım açısından mat yüzeylerin belirgin avantajları şunlardır: Parmak izi ve küçük çizikleri parlak yüzeylere göre çok daha az belli eder. Işık yansımalarını azaltarak daha homojen bir renk algısı sağlar. Bu noktada dilerseniz, mat yüzey uygulamalarında kullanılan farklı boya tekniklerine geçebiliriz: Mdf lam veya Lak Panel. Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: [
+                    { id: 'mdf-lam-mat-mdf', text: 'MDF LAM' },
+                    { id: 'mdf-lam-mat-lak-panel', text: 'LAK PANEL' }
+                ]
+            },
+
+            // MDF LAM MAT MDF LAM
+            'mdf-lam-mat-mdf': {
+                text: "MDF Lam, dayanıklı MDF'nin, sonsuz desen seçeneği sunan laminat kaplamayla buluştuğu pratik ve yaratıcı bir dünyadır. Burada sağlam bir altyapı üzerine, ahşap dokusundan beton görünümüne, mermer deseninden renkli ve soyut tasarımlara kadar her şeyi uygulayabilirsiniz. Laminat kaplama, yüksek ısı ve basınçla MDF yüzeyine kalıcı olarak preslenir, böylece lekeler, çizikler ve aşınmaya karşı olağanüstü bir dayanıklılık kazanır. Dilerseniz alt sekmeye tıklayarak yolculuğumuza devam edebilir yada 'Geri' diyerek farklı bir malzeme arayışına dönebilirsiniz.",
+                options: []
+            },
+
+            // MDF LAM MAT LAK PANEL
+            'mdf-lam-mat-lak-panel': {
+                text: "Lak Panel, lüks bir görünüm ile pratik bir uygulamanın kesiştiği noktadır. Bu malzeme, MDF'nin üzerine, yüksek basınç ve ısıyla lake görünümlü özel bir laminat kaplamanın preslenmesiyle üretilir. Teknik Avantajları: Ekonomik Lüks: Gerçek lake boya uygulamasına kıyasla daha uygun maliyetli ve hızlı montaj imkanı sunar. Dayanıklı Yüzey: Çizilmeye, ısıya ve neme karşı laminatinin sağlamlığı ile standart boyalara göre daha dirençlidir. Kolay Bakım: Temizliği basittir; nemli bir bezle silinmesi yeterlidir. Dikkat Edilmesi Gerekenler: Kenar Bantları: Levha kenarlarında, zamanla ayrılma riski olan bantlar bulunur. Derz Görünümü: Köşe birleşimlerinde ince bir çizgi halinde derz görünebilir ve bu, 'tek parça' bütünlük hissini azaltır. Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: []
+            },
+
+            // MDF LAM PARLAK
+            'mdf-lam-parlak': {
+                text: "Parlak MDF Lam seçiminiz için sizi tebrik ederiz! Bu tercih, mekânınıza modern bir lüks ve ışıltılı bir karakter katacak. Işığı güçlü bir şekilde yansıtan bu yüzeyler, ortama derinlik hissi ve enerji getirir. Pürüzsüz dokusu, minimalist ve çağdaş tasarımların vazgeçilmezidir. Avantajları: Ferahlık ve Derinlik: Özellikle açık renklerde mekânı olduğundan daha geniş ve aydınlık gösterir. Şıklık ve Modernlik: Zamansız bir lüks sunar, mekânın estetik değerini yükseltir. Hijyen: Toz ve yüzeydeki partikülleri daha az belli eder, silinmesi ve temizlenmesi kolaydır. Dezavantajları: İz Gösterme: Parmak izi ve toz, mat yüzeylere kıyasla çok daha belirgindir, sık temizlik gerekebilir. Çizilmeye Duyarlılık: Yüzeydeki küçük çizikler daha kolay fark edilir. Bu noktada dilerseniz, parlak yüzey uygulamalarında kullanılan farklı boya tekniklerine geçebiliriz: MDF LAM. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: [
+                    { id: 'mdf-lam-parlak-mdf', text: 'MDF LAM' }
+                ]
+            },
+
+            // MDF LAM PARLAK MDF LAM
+            'mdf-lam-parlak-mdf': {
+                text: "Parlak MDF Lam, lüks bir görünüm ile pratik bir uygulamanın kesiştiği noktadır. Bu malzeme, MDF'nin üzerine, yüksek basınç ve ısıyla lake görünümlü özel bir laminat kaplamanın preslenmesiyle üretilir. Teknik Avantajları: Ekonomik Lüks: Gerçek lake boya uygulamasına kıyasla daha uygun maliyetli ve hızlı montaj imkanı sunar. Dayanıklı Yüzey: Çizilmeye, ısıya ve neme karşı laminatinin sağlamlığı ile standart boyalara göre daha dirençlidir. Kolay Bakım: Temizliği basittir; nemli bir bezle silinmesi yeterlidir. Dikkat Edilmesi Gerekenler: Kenar Bantları: Levha kenarlarında, zamanla ayrılma riski olan bantlar bulunur. Derz Görünümü: Köşe birleşimlerinde ince bir çizgi halinde derz görünebilir ve bu, 'tek parça' bütünlük hissini azaltır. Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: []
+            },
+
+            // KAPAKLAR KATEGORİSİ
+            'kapaklar': {
+                text: "Kapaklar, mobilyanızın yüz ifadesidir. Onlar, gövdenin sessiz gücünü tamamlayan ve mekanın karakterini belirleyen estetik imzalarınızdır. Bu imzayı hangi tarzda atacağınız, tamamen sizin vizyonunuza kalmış. Önceki gövde seçiminizle uyum içinde, kapaklarınız için üç farklı yol sizi bekliyor: Ham MDF Kapak: Sanatçı ruhunuzu konuşturmak için bir tuval. Üzerine istediğiniz renkte mat veya parlak lake uygulanabilir, size özel bir renk eşleştirmesiyle tamamen kişiselleştirilebilir. MDF Lam Kapak: Pratik ve şık bir çözüm. Geniş renk ve desen yelpazesiyle, hızlı montaj ve kolay bakım avantajını sunar. Gövdeyle aynı malzemeyi seçerek uyumlu bir bütünlük yaratabilirsiniz. Alüminyum Çerçeve Kapak: Modernliğin ve teknolojik estetiğin doruk noktası. Şık alüminyum çerçevenin içine yerleştirilen MDF, cam veya başka panel malzemeleriyle olağanüstü hafif ve dayanıklı bir tasarım sunar. Hangi kapıyı aralamak istiyorsunuz? Seçiminiz, mekanınızın hikayesinin bir sonraki cümlesi olacak.",
+                options: [
+                    { id: 'ham-mdf-kapak', text: 'HAM MDF KAPAK' },
+                    { id: 'mdf-lam-kapak', text: 'MDF LAM KAPAK' },
+                    { id: 'akrilik-kapak', text: 'AKRİLİK KAPAK' },
+                    { id: 'aluminyum-cerceve-kapak', text: 'ALÜMİNYUM ÇERÇEVE KAPAK' }
+                ]
+            },
+
+            // HAM MDF KAPAK
+            'ham-mdf-kapak': {
+                text: "Ham MDF, mobilya kapak üretiminde en çok tercih edilen malzemelerden biridir. Yoğun lif yapısı ve homojen dokusu sayesinde pürüzsüz, sağlam ve kolay işlenebilir bir yüzey sunar. Bu özelliği, özellikle boya ve kaplama uygulamaları için ideal bir zemin hâline getirir. Ham MDF, yüzey bitişine göre iki temel seçenekte değerlendirilir: Mat uygulama ve Parlak uygulama. Bu noktada tercih tamamen sizin kullanım tarzınıza bağlıdır. Ürününüzü mat mı yoksa parlak yüzeyli olarak mı görmek istersiniz? Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: [
+                    { id: 'ham-mdf-kapak-mat', text: 'MAT' },
+                    { id: 'ham-mdf-kapak-parlak', text: 'PARLAK' }
+                ]
+            },
+
+            // HAM MDF KAPAK MAT
+            'ham-mdf-kapak-mat': {
+                text: "Harika bir tercih yaptınız. Mat yüzeyler, günümüz mobilya tasarımında en çok aranan estetiklerden biridir. Işığı yansıtmayan yapısı sayesinde, sade ve dingin bir atmosfer oluşturur. Yüzeyin yumuşak dokusu, hem göze hem de ele sıcak bir his verir. Kullanım açısından mat yüzeylerin belirgin avantajları şunlardır: Parmak izi ve küçük çizikleri parlak yüzeylere göre çok daha az belli eder. Işık yansımalarını azaltarak daha homojen bir renk algısı sağlar. Bu noktada dilerseniz, mat yüzey uygulamalarında kullanılan farklı boya tekniklerine geçebiliriz: Düz Lake, Klapalı Lake veya CNC İşlemeli Lake. Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: [
+                    { id: 'ham-mdf-kapak-mat-duz-lake', text: 'DÜZ LAKE' },
+                    { id: 'ham-mdf-kapak-mat-klapali-lake', text: 'KLAPALI LAKE' },
+                    { id: 'ham-mdf-kapak-mat-cnc-lake', text: 'CNC İŞLEMELİ LAKE' }
+                ]
+            },
+
+            // HAM MDF KAPAK MAT DÜZ LAKE
+            'ham-mdf-kapak-mat-duz-lake': {
+                text: "Seçiminiz: Düz Lake. Net, yalın ve zamansız bir tercih. Düz Lake; pürüzsüz bir zemin üzerine uygulanan mat boya sistemidir. Herhangi bir desen, kabartma veya çerçeve formu bulunmaz — bu da yüzeyin tamamen sade bir karaktere sahip olmasını sağlar. Uygulamada kullanılan boyalar genellikle poliüretan veya akrilik esaslıdır ve yüksek kapatıcılık sunar. Bu tip yüzey, modern ve minimal çizgideki dolap, kapak veya panel uygulamaları için idealdir. Çünkü mat yapısı ışığı yansıtmaz, formu öne çıkarır ve ortamda görsel bütünlük sağlar. Avantajları: Pürüzsüz yüzey, çizgisel tasarımlarda mükemmel sonuç verir. Renk geçişleri ve tonlamalar homojen görünür. Bakımı kolaydır; nemli bezle silmek genellikle yeterlidir. Dikkat edilmesi gereken noktalar: Yüzey tamamen düz olduğu için uygulama kalitesi çok önemlidir; boya hataları kolayca fark edilir. Mat dokunun homojen kalması için üretim ortamında toz kontrolü yapılmalıdır. Ürün seçiminden mi devam etmek istersiniz sekmeye tıklayın veya geri tuşuna basın.",
+                options: []
+            },
+
+            // HAM MDF KAPAK MAT KLAPALI LAKE
+            'ham-mdf-kapak-mat-klapali-lake': {
+                text: "Bu teknik, modern sadeliği el yapımı bir detay inceliğiyle buluşturur. Yüzeydeki klapalar, ışığı yumuşak bir şekilde yakalayarak derinlik ve hareket katarken, mat lakın sakin ve zarif dokusunu bozmaz. Avantajları: Estetik Derinlik: Düz yüzeylerde oluşan tekdüzelikten kurtarır, ışık-gölge oyunlarıyla mekana dinamik bir karakter kazandırır. Dokunsal Keyif: Hem göze hem de ele hitap eden, gizli bir klavye veya tutamak işlevi de görebilen minimalist bir dokunuş sunar. Pratiklik: Parmak izi ve küçük çizikleri hem mat yüzey sayesinde hem de klapa gölgeleriyle mükemmel bir şekilde gizler. Dikkat Edilmesi Gerekenler: Temizlik: Klapa aralıklarının düzenli olarak hafif nemli bir bezle temizlenmesi önerilir. Kullanım Alanı: Özellikle dolap kapakları, panel ve pano yüzeylerinde son derece şık bir alternatiftir. Ürün seçiminden mi devam etmek istersiniz sekmeye tıklayın veya geri tuşuna basın.",
+                options: []
+            },
+
+            // HAM MDF KAPAK MAT CNC İŞLEMELİ LAKE
+            'ham-mdf-kapak-mat-cnc-lake': {
+                text: "CNC İşlemeli Mat Lake, teknoloji ve sanatı bir araya getirir. Yüzeyde açılan desenler, mat lake kaplama ile birleşerek eşsiz bir doku ve derinlik yaratır. Avantajları: Kişisellik: Sayısız desen seçeneği ile tamamen özgün ve size özel bir tasarım sunar. Dokunsal Zenginlik: Hem göze hitap eden desenleri hem de elinizle hissedebileceğiniz üç boyutlu bir yüzey sunar. Gizleme Kabiliyeti: Mat yüzey ve işlemeli desenler sayesinde toz, parmak izi ve minik çizikler neredeyse görünmez hale gelir. Dikkat Edilmesi Gerekenler: Temizlik: Desenlerin girintilerinin tozlanmaması için düzenli hafif temizlik önerilir. Maliyet: Standart yüzeylere kıyasla daha özel bir işçilik gerektirir. Ürün seçiminden mi devam etmek istersiniz sekmeye tıklayın veya geri tuşuna basın.",
+                options: []
+            },
+
+            // HAM MDF KAPAK PARLAK
+            'ham-mdf-kapak-parlak': {
+                text: "Parlak Lake seçiminiz için sizi tebrik ederiz! Bu tercih, mekânınıza modern bir lüks ve ışıltılı bir karakter katacak. Işığı güçlü bir şekilde yansıtan bu yüzeyler, ortama derinlik hissi ve enerji getirir. Pürüzsüz dokusu, minimalist ve çağdaş tasarımların vazgeçilmezidir. Avantajları: Ferahlık ve Derinlik: Özellikle açık renklerde mekânı olduğundan daha geniş ve aydınlık gösterir. Şıklık ve Modernlik: Zamansız bir lüks sunar, mekânın estetik değerini yükseltir. Hijyen: Toz ve yüzeydeki partikülleri daha az belli eder, silinmesi ve temizlenmesi kolaydır. Dezavantajları: İz Gösterme: Parmak izi ve toz, mat yüzeylere kıyasla çok daha belirgindir, sık temizlik gerekebilir. Çizilmeye Duyarlılık: Yüzeydeki küçük çizikler daha kolay fark edilir. Bu noktada dilerseniz, parlak yüzey uygulamalarında kullanılan farklı boya tekniklerine geçebiliriz: Akrilik, Düz Lake, Klapalı Lake veya CNC İşlemeli Lake. Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: [
+                    { id: 'ham-mdf-kapak-parlak-duz-lake', text: 'DÜZ LAKE' },
+                    { id: 'ham-mdf-kapak-parlak-klapali-lake', text: 'KLAPALI LAKE' },
+                    { id: 'ham-mdf-kapak-parlak-cnc-lake', text: 'CNC İŞLEMELİ LAKE' }
+                ]
+            },
+
+            // HAM MDF KAPAK PARLAK DÜZ LAKE
+            'ham-mdf-kapak-parlak-duz-lake': {
+                text: "Parlak Düz Lake. İhtişamı ve sadeliği bir araya getiren, cesur ve çağdaş bir tercih. Parlak Düz Lake, pürüzsüz bir zemin üzerine uygulanan yüksek parlaklıktaki lake boya sistemidir. Herhangi bir desen veya kabartma içermez; bunun yerine, derinlik ve hacim hissini saf yansıma ile yaratır. Uygulamada genellikle poliüretan esaslı boyalar kullanılır ve yüzeye ayna gibi bir son kat sağlanır. Bu tip yüzey, modern, lüks ve minimalist iç mekanlardaki dolap, kapak ve panel uygulamaları için idealdir. Çünkü parlak yapısı ışığı güçlü bir şekilde yansıtarak mekana hareket ve optik bir derinlik kazandırır. Avantajları: Işığı yansıtarak mekanı daha ferah ve geniş gösterir. Pürüzsüz yüzeyi, lüks ve çağdaş bir estetik sunar. Açık renklerde toz ve izleri nispeten daha az belli eder. Dikkat Edilmesi Gerekenler: Yüzeydeki parmak izi ve tozlar belirgin olabilir; düzenli temizlik gerektirir. Uygulama kalitesi çok önemlidir; boyadaki en ufak bir düzensizlik veya toz kalıntısı yansıma ile hemen fark edilebilir. Ürün seçiminden mi devam etmek istersiniz sekmeye tıklayın veya geri tuşuna basın.",
+                options: []
+            },
+
+            // HAM MDF KAPAK PARLAK KLAPALI LAKE
+            'ham-mdf-kapak-parlak-klapali-lake': {
+                text: "Işığa çizgilerle şekil vermeyi seçtiniz. Bu, sade bir parlaklığın ötesine geçen, derinlik ve ritim arayan bir tasarım zevkinin göstergesi. Parlak Klapalı Lake, yüksek parlaklıktaki yüzeye lazer hassasiyetiyle açılan oluklardan oluşur. Bu oluklar, ışığı yakalayıp farklı yönlere dağıtarak sürekli değişen bir ışık-gölge oyunu yaratır ve yüzeye soyut bir hareket hissi kazandırır. Avantajları: Işığı doğrudan yansıtmak yerine, onu yönlendirerek daha dinamik ve az yorucu bir parlaklık sunar. Oluklar, parmak izi ve toz gibi istenmeyen izleri mükemmel bir şekilde kamufle eder. Sade yüzeylerde minimalist bir detay arzusunu en şık şekilde karşılar. Dikkat Edilmesi Gerekenler: Oluk aralarının düzenli olarak hafif nemli bir bezle temizlenmesi önerilir. Uygulama, ekstra işçilik gerektirdiğinden düz parlak yüzeylere kıyasla daha özel bir konumdadır. Bu detaylı işçiliği incelemek isterseniz diğer seçeneklere geçebilir veya 'Geri' diyerek ana menüde yeni bir yol çizebilirsiniz.",
+                options: []
+            },
+
+            // HAM MDF KAPAK PARLAK CNC İŞLEMELİ LAKE
+            'ham-mdf-kapak-parlak-cnc-lake': {
+                text: "Işığa adeta 'heykel' işleyecek bir yüzey seçtiniz. Bu, gelenekselliğin sınırlarını zorlayan, tamamen özgün bir tasarım manifestosudur. Parlak CNC İşlemeli Lake, yüksek parlaklıktaki lake yüzeyin, bilgisayar kontrollü makinelerle istenilen desende oyulmasıyla oluşur. Bu teknik, yüzeyde ışığın dans edeceği üç boyutlu bir tablo yaratır; desenin her bir noktası ışığı farklı açılarla yansıtarak büyüleyici bir derinlik ve hareket illüzyonu sağlar. Avantajları: Sınırsız Tasarım: Geometrik şekillerden organik desenlere kadar, hayal gücünüzle sınırlı, tamamen kişiye özel bir yüzey yaratılır. Dokunsal Deneyim: Görsel zenginliğe, elinizle hissedebileceğiniz bir doku ve üç boyutluluk hissi ekler. Gizleme Gücü: İşlemeli desenler, parlak yüzeyde oluşabilecek parmak izi ve minik çizikleri mükemmel şekilde kamufle eder. Dikkat Edilmesi Gerekenler: Detaylı oyma işlemleri, ekstra zaman ve özen gerektirir. Desenlerin girintilerinin, yumuşak bir fırça veya bezle düzenli olarak temizlenmesi önerilir. Bu sanatsal yüzeyi daha da detaylandırmak için seçeneklere ilerleyebilir veya 'Geri' diyerek farklı bir estetik arayışına yönelebilirsiniz.",
+                options: []
+            },
+
+            // MDF LAM KAPAK
+            'mdf-lam-kapak': {
+                text: "MDF Lam'ın sıra dışı desen ve dokularla buluştuğu, adeta giydirilmiş bir yüzey dünyasına hoş geldiniz. Burada MDF'nin sağlam yapısı, laminat kaplamanın neredeyse sınırsız desen ve doku çeşitliliğiyle buluşur. Ahşabın sıcaklığını, mermerin ihtişamını veya betonun endüstriyel karakterini, özel bir dokunuşla mekanlarınıza taşıyabilirsiniz. Bu seçenek, hem görsel zenginlik hem de pratik dayanıklılık arayanlar için ideal bir köprüdür. Bu zengin dünyayı hangi yoldan keşfetmek istersiniz? Temiz ve modern çizgilerle Düz MDF Lam mı, yoksa lüks bir derinlik arayanlar için Lak Panel mi? Düz MDF Lam: Sadeliğin ve modern çizgilerin gücüne inananlar için. Temiz, pürüzsüz yüzeyler ve homojen renkler sunar. Lak Panel: Laminat teknolojisinin lake estetiğiyle buluştuğu pratik ve şık bir çözüm. Üzeri, parlak veya mat lake görünümünü sağlayan özel bir laminat kaplama ile kaplanmış MDF panelden oluşur. Bu sayede, lake etkisini, daha uygun maliyetli ve hızlı bir montaj imkanı ile sunar. Yolculuğunuza devam etmek için bu iki kapıdan birini seçin, ya da 'Geri' tuşuyla ana menüde farklı malzemeleri keşfedin.",
+                options: [
+                    { id: 'mdf-lam-kapak-mat', text: 'MAT' },
+                    { id: 'mdf-lam-kapak-parlak', text: 'PARLAK' }
+                ]
+            },
+
+            // MDF LAM KAPAK MAT
+            'mdf-lam-kapak-mat': {
+                text: "Harika bir tercih yaptınız. Mat yüzeyler, günümüz mobilya tasarımında en çok aranan estetiklerden biridir. Işığı yansıtmayan yapısı sayesinde, sade ve dingin bir atmosfer oluşturur. Yüzeyin yumuşak dokusu, hem göze hem de ele sıcak bir his verir. Kullanım açısından mat yüzeylerin belirgin avantajları şunlardır: Parmak izi ve küçük çizikleri parlak yüzeylere göre çok daha az belli eder. Işık yansımalarını azaltarak daha homojen bir renk algısı sağlar. Bu noktada dilerseniz, mat yüzey uygulamalarında kullanılan farklı boya tekniklerine geçebiliriz: Mdf lam veya Lak Panel. Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: [
+                    { id: 'mdf-lam-kapak-mat-mdf', text: 'MDF LAM' },
+                    { id: 'mdf-lam-kapak-mat-lak-panel', text: 'LAK PANEL' }
+                ]
+            },
+
+            // MDF LAM KAPAK MAT MDF LAM
+            'mdf-lam-kapak-mat-mdf': {
+                text: "MDF Lam, dayanıklı MDF'nin, sonsuz desen seçeneği sunan laminat kaplamayla buluştuğu pratik ve yaratıcı bir dünyadır. Burada sağlam bir altyapı üzerine, ahşap dokusundan beton görünümüne, mermer deseninden renkli ve soyut tasarımlara kadar her şeyi uygulayabilirsiniz. Laminat kaplama, yüksek ısı ve basınçla MDF yüzeyine kalıcı olarak preslenir, böylece lekeler, çizikler ve aşınmaya karşı olağanüstü bir dayanıklılık kazanır. Dilerseniz alt sekmeye tıklayarak yolculuğumuza devam edebilir yada 'Geri' diyerek farklı bir malzeme arayışına dönebilirsiniz.",
+                options: []
+            },
+
+            // MDF LAM KAPAK MAT LAK PANEL
+            'mdf-lam-kapak-mat-lak-panel': {
+                text: "Lak Panel, lüks bir görünüm ile pratik bir uygulamanın kesiştiği noktadır. Bu malzeme, MDF'nin üzerine, yüksek basınç ve ısıyla lake görünümlü özel bir laminat kaplamanın preslenmesiyle üretilir. Teknik Avantajları: Ekonomik Lüks: Gerçek lake boya uygulamasına kıyasla daha uygun maliyetli ve hızlı montaj imkanı sunar. Dayanıklı Yüzey: Çizilmeye, ısıya ve neme karşı laminatinin sağlamlığı ile standart boyalara göre daha dirençlidir. Kolay Bakım: Temizliği basittir; nemli bir bezle silinmesi yeterlidir. Dikkat Edilmesi Gerekenler: Kenar Bantları: Levha kenarlarında, zamanla ayrılma riski olan bantlar bulunur. Derz Görünümü: Köşe birleşimlerinde ince bir çizgi halinde derz görünebilir ve bu, 'tek parça' bütünlük hissini azaltır. Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: []
+            },
+
+            // MDF LAM KAPAK PARLAK
+            'mdf-lam-kapak-parlak': {
+                text: "Parlak MDF Lam seçiminiz için sizi tebrik ederiz! Bu tercih, mekânınıza modern bir lüks ve ışıltılı bir karakter katacak. Işığı güçlü bir şekilde yansıtan bu yüzeyler, ortama derinlik hissi ve enerji getirir. Pürüzsüz dokusu, minimalist ve çağdaş tasarımların vazgeçilmezidir. Avantajları: Ferahlık ve Derinlik: Özellikle açık renklerde mekânı olduğundan daha geniş ve aydınlık gösterir. Şıklık ve Modernlik: Zamansız bir lüks sunar, mekânın estetik değerini yükseltir. Hijyen: Toz ve yüzeydeki partikülleri daha az belli eder, silinmesi ve temizlenmesi kolaydır. Dezavantajları: İz Gösterme: Parmak izi ve toz, mat yüzeylere kıyasla çok daha belirgindir, sık temizlik gerekebilir. Çizilmeye Duyarlılık: Yüzeydeki küçük çizikler daha kolay fark edilir. Bu noktada dilerseniz, parlak yüzey uygulamalarında kullanılan farklı boya tekniklerine geçebiliriz: MDF LAM. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: [
+                    { id: 'mdf-lam-kapak-parlak-mdf', text: 'MDF LAM' }
+                ]
+            },
+
+            // MDF LAM KAPAK PARLAK MDF LAM
+            'mdf-lam-kapak-parlak-mdf': {
+                text: "Parlak MDF Lam, lüks bir görünüm ile pratik bir uygulamanın kesiştiği noktadır. Bu malzeme, MDF'nin üzerine, yüksek basınç ve ısıyla lake görünümlü özel bir laminat kaplamanın preslenmesiyle üretilir. Teknik Avantajları: Ekonomik Lüks: Gerçek lake boya uygulamasına kıyasla daha uygun maliyetli ve hızlı montaj imkanı sunar. Dayanıklı Yüzey: Çizilmeye, ısıya ve neme karşı laminatinin sağlamlığı ile standart boyalara göre daha dirençlidir. Kolay Bakım: Temizliği basittir; nemli bir bezle silinmesi yeterlidir. Dikkat Edilmesi Gerekenler: Kenar Bantları: Levha kenarlarında, zamanla ayrılma riski olan bantlar bulunur. Derz Görünümü: Köşe birleşimlerinde ince bir çizgi halinde derz görünebilir ve bu, 'tek parça' bütünlük hissini azaltır. Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: []
+            },
+
+            // AKRİLİK KAPAK
+            'akrilik-kapak': {
+                text: "Parlak Akrilik, ışığı şekillendiren bir sanat eseridir ve siz bu estetik zevke sahipsiniz. Bu malzeme, adeta donuk bir yüzey değil de, ışığın kendisinden oluşan bir derinlik hissi yaratır. Mekanınızda sadece bir mobilya değil, bir ışık heykeli yerleştirmek üzere olduğunuzu hayal edin. Avantajları: Işıksal Derinlik: Işığı yansıtmakla kalmaz, adeta yüzeyin içinden yayılıyormuş hissi vererek olağanüstü bir optik derinlik kazandırır. Dayanıklılık: Geleneksel lakeye kıyasla çizilmeye ve kimyasallara karşı çok daha dirençlidir, uzun yıllar ilk günkü parlaklığını korur. Hijyen & Modernlik: Kesintisiz, pürüzsüz yüzeyi ile toz ve bakteri birikimine izin vermez, son derece modern ve lüks bir görünüm sağlar. Önemli Not: Bu seçenek, yüksek ışık oyunu ve derinlik arayanlar için mükemmeldir. Ancak, parmak izi ve tozun en çok belli olduğu seçenek olduğunu da unutmayın. Düzenli temizlik, görsel mükemmelliği korumak için anahtardır. Detayları keşfetmek için bir işlem tekniği seçin veya 'Geri' ile bir önceki menüye dönün",
+                options: [
+                    { id: 'akrilik-kapak-parlak', text: 'PARLAK AKRİLİK' }
+                ]
+            },
+
+            // AKRİLİK KAPAK PARLAK AKRİLİK
+            'akrilik-kapak-parlak': {
+                text: "Parlak Akrilik. Bu tercih, mekânınıza modern bir lüks ve ışıltılı bir karakter katacak. Işığı güçlü bir şekilde yansıtan bu yüzeyler, ortama derinlik hissi ve enerji getirir. Pürüzsüz dokusu, minimalist ve çağdaş tasarımların vazgeçilmezidir. Avantajları: Ferahlık ve Derinlik: Özellikle açık renklerde mekânı olduğundan daha geniş ve aydınlık gösterir. Şıklık ve Modernlik: Zamansız bir lüks sunar, mekânın estetik değerini yükseltir. Hijyen: Toz ve yüzeydeki partikülleri daha az belli eder, silinmesi ve temizlenmesi kolaydır. Dezavantajları: İz Gösterme: Parmak izi ve toz, mat yüzeylere kıyasla çok daha belirgindir, sık temizlik gerekebilir. Çizilmeye Duyarlılık: Yüzeydeki küçük çizikler daha kolay fark edilir. Bu noktada dilerseniz, parlak yüzey uygulamalarında kullanılan farklı boya tekniklerine geçebiliriz: Devam etmek için lütfen birini tercih edin. Dilerseniz bir üst kategoriye dönmek için geri tuşuna basabilirsiniz.",
+                options: []
+            },
+
+            // ALÜMİNYUM ÇERÇEVE KAPAK
+            'aluminyum-cerceve-kapak': {
+                text: "Alüminyum Çerçeve Kapaklar, mobilyada teknoloji ve estetiğin zarafetle buluştuğu bir devrim. Sağlam alüminyum çerçeve, içine yerleşen cam, mdf veya lake panel gibi malzemelerle adeta bir sanat eserine dönüşür. Hafifliği, dayanıklılığı ve zamansız şıklığı ile bu seçenek, modern yaşam alanlarının vazgeçilmezidir. Bu şıklığı hangi renk ve dokuda tamamlamak istersiniz? Size özel seçeneklerimiz: Siyah - Modern ve gizemli. Eloksal - Doğal ve mat. Parlak Krom - Ayna etkili ve çağdaş. Satine - İpeksi ve yumuşak. Sarı Gold - Klasik lüks. Antik Sarı - Vintage zarafet. Rose Gold - Modern ve romantik. Renk tercihinizle bu lüksü kişiselleştirebilir veya 'Geri' diyerek farklı bir kapak arayışına dönebilirsiniz.",
+                options: [
+                    { id: 'aluminyum-siyah', text: 'SİYAH' },
+                    { id: 'aluminyum-eloksal', text: 'ELOKSAL' },
+                    { id: 'aluminyum-parlak-krom', text: 'PARLAK KROM' },
+                    { id: 'aluminyum-satine', text: 'SATİNE' },
+                    { id: 'aluminyum-sari-gold', text: 'SARI GOLD' },
+                    { id: 'aluminyum-antik-sari', text: 'ANTİK SARI' },
+                    { id: 'aluminyum-rose-gold', text: 'ROSE GOLD' }
+                ]
+            },
+
+            // ALÜMİNYUM SİYAH
+            'aluminyum-siyah': {
+                text: "Modern ve sofistike bir gücün simgesi. Siyah alüminyum çerçeve, gizemli bir zarafetle mekanınızda odak noktası oluşturur. Minimalist tasarımlarda kontrast etkisiyle öne çıkar.",
+                options: [
+                    { id: 'aluminyum-siyah-duz', text: 'DÜZ' },
+                    { id: 'aluminyum-siyah-satine', text: 'SATİNE' },
+                    { id: 'aluminyum-siyah-reflekte', text: 'REFLEKTE' },
+                    { id: 'aluminyum-siyah-fume', text: 'FÜME' },
+                    { id: 'aluminyum-siyah-nervurlu', text: 'NERVÜRLÜ' },
+                    { id: 'aluminyum-siyah-bronz', text: 'BRONZ' },
+                    { id: 'aluminyum-siyah-siyah-boyalı', text: 'SİYAH BOYALI' }
+                ]
+            },
+
+            // ALÜMİNYUM SİYAH DÜZ
+            'aluminyum-siyah-duz': {
+                text: "Düz cam, modern ve minimalist tasarımlar için ideal bir seçimdir. Şeffaf yapısıyla mekanınıza ferahlık ve derinlik katar. Temiz çizgileri ve sadeliğiyle zamansız bir estetik sunar. Her tarz mobilya ile uyumlu, güvenilir bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SİYAH SATİNE
+            'aluminyum-siyah-satine': {
+                text: "Satine cam, yumuşak ve mat yüzeyiyle göz alıcı bir alternatiftir. Işığı yayarak yumuşak bir aydınlatma efekti yaratır. Gizemli görünümüyle mekanınıza özel bir karakter kazandırır. Dokunmaya davet eden, lüks bir his verir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SİYAH REFLEKTE
+            'aluminyum-siyah-reflekte': {
+                text: "Reflekte cam, ayna etkisiyle mekanınızı görsel olarak genişletir. Işığı yansıtarak parlak ve canlı bir atmosfer oluşturur. Modern ve şık tasarımlar için mükemmel bir vurgu elemanıdır. Derinlik hissi vererek mekanı daha etkileyici hale getirir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SİYAH FÜME
+            'aluminyum-siyah-fume': {
+                text: "Füme cam, sofistike ve gizemli bir hava katmak isteyenler için idealdir. Koyu tonlarıyla şıklığı ve gizemi bir arada sunar. Işığı filtreleyerek sıcak ve huzurlu bir atmosfer yaratır. Özgün tasarımlar arayanların tercihidir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SİYAH NERVÜRLÜ
+            'aluminyum-siyah-nervurlu': {
+                text: "Nervürlü cam, dokusuyla adeta bir sanat eseri etkisi yaratır. Işığı kırarak değişen desenler ve gölgeler oluşturur. Hem görsel hem de dokunsal bir deneyim sunar. Benzersiz tasarımıyla mobilyanıza karakter katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM SİYAH BRONZ
+            'aluminyum-siyah-bronz': {
+                text: "Bronz cam, sıcak ve davetkar tonlarıyla mekanınıza samimi bir hava getirir. Altın ve bakır renklerinin harmonisi şıklığı tamamlar. Klasik ve modern tasarımlar arasında köprü kuran bir seçenektir. Mekanınıza sıcaklık ve zarafet katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM SİYAH SİYAH BOYALI
+            'aluminyum-siyah-siyah-boyalı': {
+                text: "Siyah boyalı cam, cesur ve kararlı bir tasarım ifadesidir. Modern ve endüstriyel tarzlarla mükemmel uyum sağlar. Gizemli ve güçlü bir karakter sunar. Mobilyanızda vurgu yaratmak isteyenler için ideal bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ELOKSAL
+            'aluminyum-eloksal': {
+                text: "Doğal alüminyumun koruyucu bir tabakayla kaplandığı bu seçenek, endüstriyel ve sade bir estetik sunar. Mat dokusuyla parmak izi ve tozu belli etmez, dayanıklı yapısıyla uzun ömürlüdür.",
+                options: [
+                    { id: 'aluminyum-eloksal-duz', text: 'DÜZ' },
+                    { id: 'aluminyum-eloksal-satine', text: 'SATİNE' },
+                    { id: 'aluminyum-eloksal-reflekte', text: 'REFLEKTE' },
+                    { id: 'aluminyum-eloksal-fume', text: 'FÜME' },
+                    { id: 'aluminyum-eloksal-nervurlu', text: 'NERVÜRLÜ' },
+                    { id: 'aluminyum-eloksal-bronz', text: 'BRONZ' },
+                    { id: 'aluminyum-eloksal-siyah-boyalı', text: 'SİYAH BOYALI' }
+                ]
+            },
+
+            // ALÜMİNYUM ELOKSAL DÜZ
+            'aluminyum-eloksal-duz': {
+                text: "Düz cam, modern ve minimalist tasarımlar için ideal bir seçimdir. Şeffaf yapısıyla mekanınıza ferahlık ve derinlik katar. Temiz çizgileri ve sadeliğiyle zamansız bir estetik sunar. Her tarz mobilya ile uyumlu, güvenilir bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ELOKSAL SATİNE
+            'aluminyum-eloksal-satine': {
+                text: "Satine cam, yumuşak ve mat yüzeyiyle göz alıcı bir alternatiftir. Işığı yayarak yumuşak bir aydınlatma efekti yaratır. Gizemli görünümüyle mekanınıza özel bir karakter kazandırır. Dokunmaya davet eden, lüks bir his verir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ELOKSAL REFLEKTE
+            'aluminyum-eloksal-reflekte': {
+                text: "Reflekte cam, ayna etkisiyle mekanınızı görsel olarak genişletir. Işığı yansıtarak parlak ve canlı bir atmosfer oluşturur. Modern ve şık tasarımlar için mükemmel bir vurgu elemanıdır. Derinlik hissi vererek mekanı daha etkileyici hale getirir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ELOKSAL FÜME
+            'aluminyum-eloksal-fume': {
+                text: "Füme cam, sofistike ve gizemli bir hava katmak isteyenler için idealdir. Koyu tonlarıyla şıklığı ve gizemi bir arada sunar. Işığı filtreleyerek sıcak ve huzurlu bir atmosfer yaratır. Özgün tasarımlar arayanların tercihidir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ELOKSAL NERVÜRLÜ
+            'aluminyum-eloksal-nervurlu': {
+                text: "Nervürlü cam, dokusuyla adeta bir sanat eseri etkisi yaratır. Işığı kırarak değişen desenler ve gölgeler oluşturr. Hem görsel hem de dokunsal bir deneyim sunar. Benzersiz tasarımıyla mobilyanıza karakter katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM ELOKSAL BRONZ
+            'aluminyum-eloksal-bronz': {
+                text: "Bronz cam, sıcak ve davetkar tonlarıyla mekanınıza samimi bir hava getirir. Altın ve bakır renklerinin harmonisi şıklığı tamamlar. Klasik ve modern tasarımlar arasında köprü kuran bir seçenektir. Mekanınıza sıcaklık ve zarafet katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM ELOKSAL SİYAH BOYALI
+            'aluminyum-eloksal-siyah-boyalı': {
+                text: "Siyah boyalı cam, cesur ve kararlı bir tasarım ifadesidir. Modern ve endüstriyel tarzlarla mükemmel uyum sağlar. Gizemli ve güçlü bir karakter sunar. Mobilyanızda vurgu yaratmak isteyenler için ideal bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM PARLAK KROM
+            'aluminyum-parlak-krom': {
+                text: "Işığı yüksek oranda yansıtan bu seçenek, mekana ferahlık ve genişlik hissi katar. Ayna etkisiyle lüks ve çağdaş tasarımların vazgeçilmezidir.",
+                options: [
+                    { id: 'aluminyum-parlak-krom-duz', text: 'DÜZ' },
+                    { id: 'aluminyum-parlak-krom-satine', text: 'SATİNE' },
+                    { id: 'aluminyum-parlak-krom-reflekte', text: 'REFLEKTE' },
+                    { id: 'aluminyum-parlak-krom-fume', text: 'FÜME' },
+                    { id: 'aluminyum-parlak-krom-nervurlu', text: 'NERVÜRLÜ' },
+                    { id: 'aluminyum-parlak-krom-bronz', text: 'BRONZ' },
+                    { id: 'aluminyum-parlak-krom-siyah-boyalı', text: 'SİYAH BOYALI' }
+                ]
+            },
+
+            // ALÜMİNYUM PARLAK KROM DÜZ
+            'aluminyum-parlak-krom-duz': {
+                text: "Düz cam, modern ve minimalist tasarımlar için ideal bir seçimdir. Şeffaf yapısıyla mekanınıza ferahlık ve derinlik katar. Temiz çizgileri ve sadeliğiyle zamansız bir estetik sunar. Her tarz mobilya ile uyumlu, güvenilir bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM PARLAK KROM SATİNE
+            'aluminyum-parlak-krom-satine': {
+                text: "Satine cam, yumuşak ve mat yüzeyiyle göz alıcı bir alternatiftir. Işığı yayarak yumuşak bir aydınlatma efekti yaratır. Gizemli görünümüyle mekanınıza özel bir karakter kazandırır. Dokunmaya davet eden, lüks bir his verir.",
+                options: []
+            },
+
+            // ALÜMİNYUM PARLAK KROM REFLEKTE
+            'aluminyum-parlak-krom-reflekte': {
+                text: "Reflekte cam, ayna etkisiyle mekanınızı görsel olarak genişletir. Işığı yansıtarak parlak ve canlı bir atmosfer oluşturur. Modern ve şık tasarımlar için mükemmel bir vurgu elemanıdır. Derinlik hissi vererek mekanı daha etkileyici hale getirir.",
+                options: []
+            },
+
+            // ALÜMİNYUM PARLAK KROM FÜME
+            'aluminyum-parlak-krom-fume': {
+                text: "Füme cam, sofistike ve gizemli bir hava katmak isteyenler için idealdir. Koyu tonlarıyla şıklığı ve gizemi bir arada sunar. Işığı filtreleyerek sıcak ve huzurlu bir atmosfer yaratır. Özgün tasarımlar arayanların tercihidir.",
+                options: []
+            },
+
+            // ALÜMİNYUM PARLAK KROM NERVÜRLÜ
+            'aluminyum-parlak-krom-nervurlu': {
+                text: "Nervürlü cam, dokusuyla adeta bir sanat eseri etkisi yaratır. Işığı kırarak değişen desenler ve gölgeler oluşturur. Hem görsel hem de dokunsal bir deneyim sunar. Benzersiz tasarımıyla mobilyanıza karakter katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM PARLAK KROM BRONZ
+            'aluminyum-parlak-krom-bronz': {
+                text: "Bronz cam, sıcak ve davetkar tonlarıyla mekanınıza samimi bir hava getirir. Altın ve bakır renklerinin harmonisi şıklığı tamamlar. Klasik ve modern tasarımlar arasında köprü kuran bir seçenektir. Mekanınıza sıcaklık ve zarafet katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM PARLAK KROM SİYAH BOYALI
+            'aluminyum-parlak-krom-siyah-boyalı': {
+                text: "Siyah boyalı cam, cesur ve kararlı bir tasarım ifadesidir. Modern ve endüstriyel tarzlarla mükemmel uyum sağlar. Gizemli ve güçlü bir karakter sunar. Mobilyanızda vurgu yaratmak isteyenler için ideal bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SATİNE
+            'aluminyum-satine': {
+                text: "İpeksi yumuşaklıkta bir parlaklık arayanlar için. Saten dokusu, gözü yormadan şık bir yansıma sunar, hem modern hem de sıcak bir atmosfer yaratır.",
+                options: [
+                    { id: 'aluminyum-satine-duz', text: 'DÜZ' },
+                    { id: 'aluminyum-satine-satine', text: 'SATİNE' },
+                    { id: 'aluminyum-satine-reflekte', text: 'REFLEKTE' },
+                    { id: 'aluminyum-satine-fume', text: 'FÜME' },
+                    { id: 'aluminyum-satine-nervurlu', text: 'NERVÜRLÜ' },
+                    { id: 'aluminyum-satine-bronz', text: 'BRONZ' },
+                    { id: 'aluminyum-satine-siyah-boyalı', text: 'SİYAH BOYALI' }
+                ]
+            },
+
+            // ALÜMİNYUM SATİNE DÜZ
+            'aluminyum-satine-duz': {
+                text: "Düz cam, modern ve minimalist tasarımlar için ideal bir seçimdir. Şeffaf yapısıyla mekanınıza ferahlık ve derinlik katar. Temiz çizgileri ve sadeliğiyle zamansız bir estetik sunar. Her tarz mobilya ile uyumlu, güvenilir bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SATİNE SATİNE
+            'aluminyum-satine-satine': {
+                text: "Satine cam, yumuşak ve mat yüzeyiyle göz alıcı bir alternatiftir. Işığı yayarak yumuşak bir aydınlatma efekti yaratır. Gizemli görünümüyle mekanınıza özel bir karakter kazandırır. Dokunmaya davet eden, lüks bir his verir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SATİNE REFLEKTE
+            'aluminyum-satine-reflekte': {
+                text: "Reflekte cam, ayna etkisiyle mekanınızı görsel olarak genişletir. Işığı yansıtarak parlak ve canlı bir atmosfer oluşturur. Modern ve şık tasarımlar için mükemmel bir vurgu elemanıdır. Derinlik hissi vererek mekanı daha etkileyici hale getirir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SATİNE FÜME
+            'aluminyum-satine-fume': {
+                text: "Füme cam, sofistike ve gizemli bir hava katmak isteyenler için idealdir. Koyu tonlarıyla şıklığı ve gizemi bir arada sunar. Işığı filtreleyerek sıcak ve huzurlu bir atmosfer yaratır. Özgün tasarımlar arayanların tercihidir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SATİNE NERVÜRLÜ
+            'aluminyum-satine-nervurlu': {
+                text: "Nervürlü cam, dokusuyla adeta bir sanat eseri etkisi yaratır. Işığı kırarak değişen desenler ve gölgeler oluşturur. Hem görsel hem de dokunsal bir deneyim sunar. Benzersiz tasarımıyla mobilyanıza karakter katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM SATİNE BRONZ
+            'aluminyum-satine-bronz': {
+                text: "Bronz cam, sıcak ve davetkar tonlarıyla mekanınıza samimi bir hava getirir. Altın ve bakır renklerinin harmonisi şıklığı tamamlar. Klasik ve modern tasarımlar arasında köprü kuran bir seçenektir. Mekanınıza sıcaklık ve zarafet katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM SATİNE SİYAH BOYALI
+            'aluminyum-satine-siyah-boyalı': {
+                text: "Siyah boyalı cam, cesur ve kararlı bir tasarım ifadesidir. Modern ve endüstriyel tarzlarla mükemmel uyum sağlar. Gizemli ve güçlü bir karakter sunar. Mobilyanızda vurgu yaratmak isteyenler için ideal bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SARI GOLD
+            'aluminyum-sari-gold': {
+                text: "Klasik lüksün ve ihtişamın temsilcisi. Mekanınıza sıcak ve davetkar bir enerji getirir. Geleneksel ve opulent tasarımlarla mükemmel uyum sağlar.",
+                options: [
+                    { id: 'aluminyum-sari-gold-duz', text: 'DÜZ' },
+                    { id: 'aluminyum-sari-gold-satine', text: 'SATİNE' },
+                    { id: 'aluminyum-sari-gold-reflekte', text: 'REFLEKTE' },
+                    { id: 'aluminyum-sari-gold-fume', text: 'FÜME' },
+                    { id: 'aluminyum-sari-gold-nervurlu', text: 'NERVÜRLÜ' },
+                    { id: 'aluminyum-sari-gold-bronz', text: 'BRONZ' },
+                    { id: 'aluminyum-sari-gold-siyah-boyalı', text: 'SİYAH BOYALI' }
+                ]
+            },
+
+            // ALÜMİNYUM SARI GOLD DÜZ
+            'aluminyum-sari-gold-duz': {
+                text: "Düz cam, modern ve minimalist tasarımlar için ideal bir seçimdir. Şeffaf yapısıyla mekanınıza ferahlık ve derinlik katar. Temiz çizgileri ve sadeliğiyle zamansız bir estetik sunar. Her tarz mobilya ile uyumlu, güvenilir bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SARI GOLD SATİNE
+            'aluminyum-sari-gold-satine': {
+                text: "Satine cam, yumuşak ve mat yüzeyiyle göz alıcı bir alternatiftir. Işığı yayarak yumuşak bir aydınlatma efekti yaratır. Gizemli görünümüyle mekanınıza özel bir karakter kazandırır. Dokunmaya davet eden, lüks bir his verir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SARI GOLD REFLEKTE
+            'aluminyum-sari-gold-reflekte': {
+                text: "Reflekte cam, ayna etkisiyle mekanınızı görsel olarak genişletir. Işığı yansıtarak parlak ve canlı bir atmosfer oluşturur. Modern ve şık tasarımlar için mükemmel bir vurgu elemanıdır. Derinlik hissi vererek mekanı daha etkileyici hale getirir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SARI GOLD FÜME
+            'aluminyum-sari-gold-fume': {
+                text: "Füme cam, sofistike ve gizemli bir hava katmak isteyenler için idealdir. Koyu tonlarıyla şıklığı ve gizemi bir arada sunar. Işığı filtreleyerek sıcak ve huzurlu bir atmosfer yaratır. Özgün tasarımlar arayanların tercihidir.",
+                options: []
+            },
+
+            // ALÜMİNYUM SARI GOLD NERVÜRLÜ
+            'aluminyum-sari-gold-nervurlu': {
+                text: "Nervürlü cam, dokusuyla adeta bir sanat eseri etkisi yaratır. Işığı kırarak değişen desenler ve gölgeler oluşturur. Hem görsel hem de dokunsal bir deneyim sunar. Benzersiz tasarımıyla mobilyanıza karakter katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM SARI GOLD BRONZ
+            'aluminyum-sari-gold-bronz': {
+                text: "Bronz cam, sıcak ve davetkar tonlarıyla mekanınıza samimi bir hava getirir. Altın ve bakır renklerinin harmonisi şıklığı tamamlar. Klasik ve modern tasarımlar arasında köprü kuran bir seçenektir. Mekanınıza sıcaklık ve zarafet katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM SARI GOLD SİYAH BOYALI
+            'aluminyum-sari-gold-siyah-boyalı': {
+                text: "Siyah boyalı cam, cesur ve kararlı bir tasarım ifadesidir. Modern ve endüstriyel tarzlarla mükemmel uyum sağlar. Gizemli ve güçlü bir karakter sunar. Mobilyanızda vurgu yaratmak isteyenler için ideal bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ANTİK SARI
+            'aluminyum-antik-sari': {
+                text: "Vintage ve retro sevenler için. Sarı Gold'un aksine daha soluk ve buğulu tonuyla eskimiş bir zarafet ve hikaye hissiyatı verir.",
+                options: [
+                    { id: 'aluminyum-antik-sari-duz', text: 'DÜZ' },
+                    { id: 'aluminyum-antik-sari-satine', text: 'SATİNE' },
+                    { id: 'aluminyum-antik-sari-reflekte', text: 'REFLEKTE' },
+                    { id: 'aluminyum-antik-sari-fume', text: 'FÜME' },
+                    { id: 'aluminyum-antik-sari-nervurlu', text: 'NERVÜRLÜ' },
+                    { id: 'aluminyum-antik-sari-bronz', text: 'BRONZ' },
+                    { id: 'aluminyum-antik-sari-siyah-boyalı', text: 'SİYAH BOYALI' }
+                ]
+            },
+
+            // ALÜMİNYUM ANTİK SARI DÜZ
+            'aluminyum-antik-sari-duz': {
+                text: "Düz cam, modern ve minimalist tasarımlar için ideal bir seçimdir. Şeffaf yapısıyla mekanınıza ferahlık ve derinlik katar. Temiz çizgileri ve sadeliğiyle zamansız bir estetik sunar. Her tarz mobilya ile uyumlu, güvenilir bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ANTİK SARI SATİNE
+            'aluminyum-antik-sari-satine': {
+                text: "Satine cam, yumuşak ve mat yüzeyiyle göz alıcı bir alternatiftir. Işığı yayarak yumuşak bir aydınlatma efekti yaratır. Gizemli görünümüyle mekanınıza özel bir karakter kazandırır. Dokunmaya davet eden, lüks bir his verir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ANTİK SARI REFLEKTE
+            'aluminyum-antik-sari-reflekte': {
+                text: "Reflekte cam, ayna etkisiyle mekanınızı görsel olarak genişletir. Işığı yansıtarak parlak ve canlı bir atmosfer oluşturur. Modern ve şık tasarımlar için mükemmel bir vurgu elemanıdır. Derinlik hissi vererek mekanı daha etkileyici hale getirir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ANTİK SARI FÜME
+            'aluminyum-antik-sari-fume': {
+                text: "Füme cam, sofistike ve gizemli bir hava katmak isteyenler için idealdir. Koyu tonlarıyla şıklığı ve gizemi bir arada sunar. Işığı filtreleyerek sıcak ve huzurlu bir atmosfer yaratır. Özgün tasarımlar arayanların tercihidir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ANTİK SARI NERVÜRLÜ
+            'aluminyum-antik-sari-nervurlu': {
+                text: "Nervürlü cam, dokusuyla adeta bir sanat eseri etkisi yaratır. Işığı kırarak değişen desenler ve gölgeler oluşturur. Hem görsel hem de dokunsal bir deneyim sunar. Benzersiz tasarımıyla mobilyanıza karakter katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM ANTİK SARI BRONZ
+            'aluminyum-antik-sari-bronz': {
+                text: "Bronz cam, sıcak ve davetkar tonlarıyla mekanınıza samimi bir hava getirir. Altın ve bakır renklerinin harmonisi şıklığı tamamlar. Klasik ve modern tasarımlar arasında köprü kuran bir seçenektir. Mekanınıza sıcaklık ve zarafet katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM ANTİK SARI SİYAH BOYALI
+            'aluminyum-antik-sari-siyah-boyalı': {
+                text: "Siyah boyalı cam, cesur ve kararlı bir tasarım ifadesidir. Modern ve endüstriyel tarzlarla mükemmel uyum sağlar. Gizemli ve güçlü bir karakter sunar. Mobilyanızda vurgu yaratmak isteyenler için ideal bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ROSE GOLD
+            'aluminyum-rose-gold': {
+                text: "Modern lüksün romantik yüzü. Sıcak pembe-altın karışımı tonuyla, mekanınıza samimi ve çağdaş bir hava katar.",
+                options: [
+                    { id: 'aluminyum-rose-gold-duz', text: 'DÜZ' },
+                    { id: 'aluminyum-rose-gold-satine', text: 'SATİNE' },
+                    { id: 'aluminyum-rose-gold-reflekte', text: 'REFLEKTE' },
+                    { id: 'aluminyum-rose-gold-fume', text: 'FÜME' },
+                    { id: 'aluminyum-rose-gold-nervurlu', text: 'NERVÜRLÜ' },
+                    { id: 'aluminyum-rose-gold-bronz', text: 'BRONZ' },
+                    { id: 'aluminyum-rose-gold-siyah-boyalı', text: 'SİYAH BOYALI' }
+                ]
+            },
+
+            // ALÜMİNYUM ROSE GOLD DÜZ
+            'aluminyum-rose-gold-duz': {
+                text: "Düz cam, modern ve minimalist tasarımlar için ideal bir seçimdir. Şeffaf yapısıyla mekanınıza ferahlık ve derinlik katar. Temiz çizgileri ve sadeliğiyle zamansız bir estetik sunar. Her tarz mobilya ile uyumlu, güvenilir bir tercihtir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ROSE GOLD SATİNE
+            'aluminyum-rose-gold-satine': {
+                text: "Satine cam, yumuşak ve mat yüzeyiyle göz alıcı bir alternatiftir. Işığı yayarak yumuşak bir aydınlatma efekti yaratır. Gizemli görünümüyle mekanınıza özel bir karakter kazandırır. Dokunmaya davet eden, lüks bir his verir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ROSE GOLD REFLEKTE
+            'aluminyum-rose-gold-reflekte': {
+                text: "Reflekte cam, ayna etkisiyle mekanınızı görsel olarak genişletir. Işığı yansıtarak parlak ve canlı bir atmosfer oluşturur. Modern ve şık tasarımlar için mükemmel bir vurgu elemanıdır. Derinlik hissi vererek mekanı daha etkileyici hale getirir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ROSE GOLD FÜME
+            'aluminyum-rose-gold-fume': {
+                text: "Füme cam, sofistike ve gizemli bir hava katmak isteyenler için idealdir. Koyu tonlarıyla şıklığı ve gizemi bir arada sunar. Işığı filtreleyerek sıcak ve huzurlu bir atmosfer yaratır. Özgün tasarımlar arayanların tercihidir.",
+                options: []
+            },
+
+            // ALÜMİNYUM ROSE GOLD NERVÜRLÜ
+            'aluminyum-rose-gold-nervurlu': {
+                text: "Nervürlü cam, dokusuyla adeta bir sanat eseri etkisi yaratır. Işığı kırarak değişen desenler ve gölgeler oluşturur. Hem görsel hem de dokunsal bir deneyim sunar. Benzersiz tasarımıyla mobilyanıza karakter katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM ROSE GOLD BRONZ
+            'aluminyum-rose-gold-bronz': {
+                text: "Bronz cam, sıcak ve davetkar tonlarıyla mekanınıza samimi bir hava getirir. Altın ve bakır renklerinin harmonisi şıklığı tamamlar. Klasik ve modern tasarımlar arasında köprü kuran bir seçenektir. Mekanınıza sıcaklık ve zarafet katar.",
+                options: []
+            },
+
+            // ALÜMİNYUM ROSE GOLD SİYAH BOYALI
+            'aluminyum-rose-gold-siyah-boyalı': {
+                text: "Siyah boyalı cam, cesur ve kararlı bir tasarım ifadesidir. Modern ve endüstriyel tarzlarla mükemmel uyum sağlar. Gizemli ve güçlü bir karakter sunar. Mobilyanızda vurgu yaratmak isteyenler için ideal bir tercihtir.",
+                options: []
+            },
+
+            // AKSESUARLAR KATEGORİSİ
+            'aksesuarlar': {
+                text: "Mobilyanız bir senfoni ise, kapaklar ve gövde onun görkemli melodisi, aksesuarlar ise bu melodiyi unutulmaz kılan derin ve kusursuz armonileridir. Bu özenle seçilmiş detaylar, her dokunuşunuzda hissedilecek bir konfor, her gün güvenle kullanacağınız bir ömür ve mobilyanıza değer katacak bir ustalık işareti sunar. Kusursuz bir son dokunuş için, mühendisliğin zarafetle buluştuğu iki teknik altyapıyı keşfedin: Çekmece Rayları: Açılıp kapanmanın bir ritüele dönüştüğü, yüklerin sessizce taşındığı, akıcılığın ve dayanıklılığın şarkısını söyleyen dünya. Menteşeler: Kapaklarınızı neredeyse sihirli bir hafiflikle taşıyan, yıllar geçse de güveni ilk günkü gibi taze tutan, mobilyanızın görünmez ama en güçlü kahramanları. Bu sessiz mühendislik harikalarından hangisini inceleyerek, konforunuzu ve güvenliğinizi bir üst seviyeye taşımak istersiniz yada bir üst menüye dönmek mi?",
+                options: [
+                    { id: 'cekmece-raylari', text: 'ÇEKMECE RAYLARI' },
+                    { id: 'menteseler', text: 'MENTEŞELER' }
+                ]
+            },
+
+            // ÇEKMECE RAYLARI
+            'cekmece-raylari': {
+                text: "Çekmece rayları, bir mobilyanın en samimi ve en çok hissedilen mühendislik harikalarıdır. Onlar, bir çekmeceyi sadece kaydıran parçalar değil, her kullanımda size kusursuz bir akıcılık ve dayanıklılık hissi veren sessiz bir teknoloji sözleşmesidir. Kalite, burada en net hissedilir. İşte dünyanın önde gelen ray markaları ve onların vaat ettikleri: Samet: Yerli üretimin gururu. Türk tüketicisinin ihtiyaçlarını çok iyi bilen Samet, uygun fiyatlı ve kaliteli çözümlerle evinize değer katar. Blum: Sessizliğin ve akıcılığın efendisi. Yumuşak kapanma (soft-close) denince akla gelen ilk isim olan Blum, uzun ömür ve istikrar konusunda rakipsiz bir güven verir. Hafele: Yenilikçi çözümleri ve geniş ürün yelpazesiyle öne çıkar. Her türlü projeye ve ihtiyaca uygun, güvenilir ve fonksiyonel raylar sunar. Hettich: Alman mühendisliğinin sağlamlığını şık tasarımlarla buluşturur. Mükemmel yük kapasitesi ve dayanıklılık arayanlar için vazgeçilmez bir markadır. Bu markalardan birini seçerek konforunuzu garanti altına alabilir veya 'Geri' diyerek aksesuar menüsüne dönüş yapabilirsiniz.",
+                options: [
+                    { id: 'samet-ray', text: 'SAMET' },
+                    { id: 'blum-ray', text: 'BLUM' },
+                    { id: 'hafele-ray', text: 'HAFELE' },
+                    { id: 'hettich-ray', text: 'HETTICH' }
+                ]
+            },
+
+            // SAMET RAY
+            'samet-ray': {
+                text: "Samet: Yerli Üretimin Akıllı Dengesi. Samet, Türk mobilya sektörünün ihtiyaçlarını en iyi anlayan ve bu doğrultuda uygun maliyetli, kaliteli çözümler sunan köklü bir markadır. Yerli üretimin avantajıyla hızlı tedarik ve geniş yedek parça imkanı sunar. Avantajları: Uygun Maliyet: Yurt içi üretim sayesinde, ithal rakiplerine kıyasla genellikle daha ekonomik çözümler sunar. Yerel Desteğe Uyum: Türk tüketicisinin kullanım alışkanlıklarına ve piyasa ihtiyaçlarına uygun ürün gamı. Hızlı Tedarik & Yedek Parça: Üretimin yerelde olması, tedarik süreçlerini hızlandırır ve yedek parça erişimini kolaylaştırır. Dilerseniz samet aksesuar sistemlerinden devam edelim yada diğer markalar hakkında bilgi almak istiyorsanız geri sekmesine tıklayın.",
+                options: [
+                    { id: 'samet-teleskopik', text: 'TELESKOPİK' },
+                    { id: 'samet-mandalli', text: 'MANDALLI' },
+                    { id: 'samet-basac', text: 'BASAÇ' }
+                ]
+            },
+
+            // SAMET TELESKOPİK
+            'samet-teleskopik': {
+                text: "Teleskopik Raylar: Temel kullanım için güvenilir ve ekonomik çözümler sunar. Orta düzeyde yük kapasitesine sahiptir ve genellikle yumuşak kapanma özelliği içermez. Ev tipi, az yoğun kullanılan dolaplar ve çocuk odaları için idealdir. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // SAMET MANDALLI
+            'samet-mandalli': {
+                text: "Mandallı Sistemler: Basit ve pratik montajı öne çıkar. Kullanımı kolaydır ancak dayanıklılık açısından sınırlı ömre sahip olabilir. Günlük kullanılan ancak ağır yüke maruz kalmayan mutfak ve banyo dolaplarında kullanılabilir. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // SAMET BASAÇ
+            'samet-basac': {
+                text: "Basaç Sistemler: Temel ihtiyaçları karşılayan, uygun fiyatlı ürünlerdir. Yoğun kullanımda ömrü kısalabilir. Daha çok ikincil dolap kapakları ve küçük paneller için uygundur. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // BLUM RAY
+            'blum-ray': {
+                text: "Blum: Sessiz Teknolojinin Lideri. Blum çekmece ray sistemlerinde dünyanın önde gelen markalarından biridir. Avusturya menşeili bu marka, özellikle yumuşak kapanma (soft-close) mekanizmalarındaki mükemmelliğiyle tanınır. Ürünlerinde inovasyon ve dayanıklılık ön plandadır. Avantajları: Sessiz ve Akıcı Kullanım: Soft-close mekanizmaları sayesinde çekmeceler son derece yumuşak ve sessiz kapanır. Üstün Dayanıklılık: Yüksek kaliteli malzemeler ve titiz mühendislik sayesinde yoğun kullanımda bile uzun ömür sunar. Akıllı Çözümler: TANDEMBOX gibi yenilikçi sistemlerle maksimum işlevsellik ve estetik sunar. Dezavantajları: Maliyet: Yerli markalara kıyasla daha yüksek fiyatlıdır. Kurulum: Bazı sistemlerinin montajı daha karmaşık olabilir ve profesyonel destek gerekebilir. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: [
+                    { id: 'blum-teleskopik', text: 'TELESKOPİK' },
+                    { id: 'blum-mandalli', text: 'MANDALLI' },
+                    { id: 'blum-basac', text: 'BASAÇ' }
+                ]
+            },
+
+            // BLUM TELESKOPİK
+            'blum-teleskopik': {
+                text: "Teleskopik Raylar (TANDEMOBLIX): Sessiz çalışma, yumuşak kapanma (BLUMOTION) ve üstün yük kapasitesi ile öne çıkar. Tam çekme özelliği sayesinde erişim kolaylığı sunar. Profesyonel mutfaklar, ofisler ve yüksek kalite beklentisi olan tüm yaşam alanları için idealdir. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // BLUM MANDALLI
+            'blum-mandalli': {
+                text: "Mandallı Sistemler (LEGRABOX): Yüksek teknolojili, kullanımı son derece kolay ve dayanıklı mandallı mekanizmalardır. Minimalist tasarımla birleşen üstün performans sunar. Lüks mutfak ve banyolar, tasarım ofisleri için mükemmeldir. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // BLUM BASAÇ
+            'blum-basac': {
+                text: "Basaç Sistemler (AVENTOS): Yenilikçi ve kompakt tasarımlarıyla dikkat çeker. Tek tuşla açılıp kapanma, yumuşak hareket ve uzun ömür sunar. Üst dolaplar ve zor erişilen alanlar için en konforlu ve şık çözümdür. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // HAFELE RAY
+            'hafele-ray': {
+                text: "Hafele: Fonksiyonelliğin ve Yenilikçi Tasarımın Öncüsü. Alman menşeili Hafele, işlevsel çözümler ve akıllı detaylara odaklanan, mobilya aksesuarları denilince akla gelen küresel markalardan biridir. Geniş ve yenilikçi ürün yelpazesiyle fark yaratır. Avantajları: Geniş Ürün Yelpazesi: Her türlü ihtiyaca ve tasarıma uygun, standart dışı ölçüler de dahil olmak üzere çok çeşitli ray seçenekleri sunar. Teknolojik Entegrasyon: Elektronik açılım sistemleri gibi akıllı ev uyumlu, yenilikçi çözümler konusunda önde gelen markalardandır. Evrensel Kalite: Alman mühendisliğinin sağlamlığını ve güvenilirliğini global standartlarda sunar. Dezavantajları: Fiyat Performans: Yerli markalara kıyasla daha yüksek, özellikle teknoloji odaklı ürünlerde premium fiyatlandırmaya sahiptir. Karmaşıklık: Çok fazla seçenek ve teknik detay, nihai kararı müşteri için zorlaştırabilir. Dilerseniz hafele aksesuar sistemlerinden devam edelim yada diğer markalar hakkında bilgi almak istiyorsanız geri sekmesine tıklayın.",
+                options: [
+                    { id: 'hafele-teleskopik', text: 'TELESKOPİK' },
+                    { id: 'hafele-mandalli', text: 'MANDALLI' },
+                    { id: 'hafele-basac', text: 'BASAÇ' }
+                ]
+            },
+
+            // HAFELE TELESKOPİK
+            'hafele-teleskopik': {
+                text: "Teleskopik Raylar: Geniş bir yelpazede, farklı yük kapasitelerine uygun ürünler sunar. Orta ve üst segmentteki ürünleri yumuşak kapanma özellikleriyle dikkat çeker. Konut ve ticari projelerde, esnek çözüm ihtiyacı olan her alanda kullanılabilir. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // HAFELE MANDALLI
+            'hafele-mandalli': {
+                text: "Mandallı Sistemler (QUADRO): Sağlam yapılı ve güvenilir kullanım sunar. Montajı nispeten kolaydır ve geniş uyumluluk sağlar. Orta sınıf ve üstü mutfaklar, bagaj sistemleri ve ofis mobilyaları için uygundur. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // HAFELE BASAÇ
+            'hafele-basac': {
+                text: "Basaç Sistemler: Teknolojik entegrasyona uygun, kompakt ve işlevsel tasarımları vardır. Elektronik açılım seçenekleri de mevcuttur. Modern üst dolaplar ve akıllı ev entegrasyonu istenen projeler için idealdir. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // HETTICH RAY
+            'hettich-ray': {
+                text: "Hettich: Alman Mühendisliğinin Sessiz Gücü. Köklü Alman markası Hettich, sadelik ve olağanüstü dayanıklılığı ön planda tutar. 'Quiet Line' gibi teknolojileriyle, sağlamlığın yanı sıra üst düzey bir sessizlik deneyimi vaat eder. Avantajları: Sessiz Çalışma: 'Quiet Line' teknolojisi, sadece yumuşak kapanma değil, aynı zamanda son derece sessiz bir kullanım sunar. Üstün Dayanıklılık: Alman mühendisliğinin titizliği, yoğun kullanımda dahi onlarca yıl sorunsuz hizmet verebilecek ürünler anlamına gelir. Güvenilir Performans: Sade, abartısız tasarımları, uzun vadede istikrarlı ve güvenilir bir performansın teminatıdır. Dezavantajları: Tasarım Sadeliği: Daha köşeli ve endüstriyel duran tasarımları, daha 'şık' veya 'yumuşak' çizgiler arayanlar için sade gelebilir. Maliyet: Kalitesinin ve marka değerinin bir yansıması olarak, yerel rakiplere kıyasla daha yüksek fiyatlıdır. Dilerseniz hettich aksesuar sistemlerinden devam edelim yada diğer markalar hakkında bilgi almak istiyorsanız geri sekmesine tıklayın.",
+                options: [
+                    { id: 'hettich-teleskopik', text: 'TELESKOPİK' },
+                    { id: 'hettich-mandalli', text: 'MANDALLI' },
+                    { id: 'hettich-basac', text: 'BASAÇ' }
+                ]
+            },
+
+            // HETTICH TELESKOPİK
+            'hettich-teleskopik': {
+                text: "Teleskopik Raylar (QUADRO): Alman mühendisliğinin sağlamlığını yansıtır. Sessiz ve ağır yüklere dayanıklı çalışma prensibiyle öne çıkar. Yoğun trafikli ofisler, oteller ve konut projeleri gibi uzun ömür beklentisi olan yerlerde tercih edilir. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // HETTICH MANDALLI
+            'hettich-mandalli': {
+                text: "Mandallı Sistemler (iGUIDE): Hassas ve sessiz kapanmanın ön planda olduğu, yüksek kaliteli mandallı sistemlerdir. Sürekli kullanım gerektiren, yıpranma riski yüksek ortamlarda güvenle kullanılır. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // HETTICH BASAÇ
+            'hettich-basac': {
+                text: "Basaç Sistemler (LIFTEC): Güçlü yay mekanizmaları ve uzun ömürlü performans vaat eder. Ağır kapaklar için bile sorunsuz çalışır. Profesyonel mutfaklar ve ağır kapaklı dolaplar için en güvenilir seçeneklerden biridir. Dilerseniz ürün görseli için görsel butonuna tıklayın veeya bir üst menüye dönmek için 'Geri' tuşuna basınız.",
+                options: []
+            },
+
+            // MENTEŞELER
+            'menteseler': {
+                text: "Menteşeler, mobilyanızın görünmeyen kahramanlarıdır. Onlar, kapaklarınızın tüm ağırlığını üstlenen, her açılıp kapanışında size kusursuz bir deneyim yaşatan ve mobilyanızın ömrünü belirleyen sessiz mühendislik harikalarıdır. Kalitenin gerçek sınavı, menteşelerde verilir. Şimdi, bu hayati detayda size en uygun markayı keşfetme zamanı. Her biri farklı ihtiyaçlara ve bütçelere hitap eden seçeneklerimiz. Mimarımız, seçtiğiniz markaya göre en uygun menteşe türünü ürünlerinize uygulayacaktır. Mobilyanızın bu kritik bağlantısını hangi markayla güçlendirmek istersiniz? Bir seçim yaparak detayları öğrenin veya 'Geri' tuşuyla aksesuar menüsüne dönüş yapın.",
+                options: [
+                    { id: 'samet-mentese', text: 'SAMET' },
+                    { id: 'blum-mentese', text: 'BLUM' },
+                    { id: 'hafele-mentese', text: 'HAFELE' }
+                ]
+            },
+
+            // SAMET MENTEŞE
+            'samet-mentese': {
+                text: "Samet: Yerli üretimin güvenilir ve uygun fiyatlı dengesi.",
+                options: []
+            },
+
+            // BLUM MENTEŞE
+            'blum-mentese': {
+                text: "Blum: Sessizliğin, akıcılığın ve uzun ömrün lüks temsilcisi.",
+                options: []
+            },
+
+            // HAFELE MENTEŞE
+            'hafele-mentese': {
+                text: "Hafele: Yenilikçi çözümler ve geniş ürün yelpazesiyle teknolojinin öncüsü.",
+                options: []
+            },
+
+            // GİZLİ AYDINLATMA KATEGORİSİ
+            'gizli-aydinlatma': {
+                text: "Aydınlatma, mobilyanızı tamamlayan sihirli bir dokunuştur. Artık sadece geceleri değil, gündüzleri de mobilyalarınızın iç mimarisini vurgulayan, derinlik ve zarafet katan bir unsura dönüşür. Amacımız sadece aydınlatmak değil, mekanınıza bir ruh, modern bir karakter ve bütünlük kazandırmaktır. Bu özel etki, talep etmeniz durumunda projenize dahil ettiğimiz bir hizmettir. En son LED teknolojileriyle, mobilyanızın formuna özel olarak entegre edilen aydınlatma çözümleri sunuyoruz. Farklı ışık tonları (sıcak, nötr, soğuk beyaz) ile tasarımınıza uyum sağlayarak, sadece işlevsel değil aynı zamanda estetik bir bütünlük katan zarif bir dokunuş sunuyoruz. Bu ışıltılı dünyayı projenize dahil etmek isterseniz, lütfen talebinizi mimarımıza veya baş tasarım danışmanıa iletin.",
+                options: [
+                    { id: 'led-aydinlatma-uniteleri', text: 'LED AYDINLATMA ÜNİTELERİ' }
+                ]
+            },
+
+            // LED AYDINLATMA ÜNİTELERİ
+            'led-aydinlatma-uniteleri': {
+                text: "LED aydınlatma üniteleri, mekânın havasını değiştiren gizli bir dokunuştur. Az enerjiyle çok ışık verir, hem tasarruf sağlar hem de sıcak bir atmosfer yaratır. Işığın altında mobilyalar canlanır, her detay sahneye çıkar. Kısacası, ortamı aydınlatmaz… onu konuşturur.",
+                options: []
+            },
+
+            // CAMLI YÜZEYLER KATEGORİSİ
+            'camli-yuzeyler': {
+                text: "Cam Alanlar: Tasarımınıza Şeffaf Bir Derinlik Katın. Cam uygulamaları, mobilyanıza sadece işlevsellik değil, aynı zamanda modern bir ferahlık ve zarafet katar. Özellikle kapak içleri ve raf sistemlerinde kullanılan camlar, mekanınıza hafiflik ve görsel bir zenginlik getirir. Farklı kalınlık seçeneklerimizle (4mm, 6mm, 8mm, 10mm) her ihtiyaca özel çözümler sunuyoruz. Camın sunduğu avantajlar: Ferahlık Hissi: Mekanı olduğundan daha geniş ve aydınlık gösterir. Modern Görünüm: Minimalist ve çağdaş tasarımlara mükemmel uyum sağlar. İşlevsel Estetik: Hem dekoratif hem de pratik bir çözüm sunar. Nasıl devam etmek istersiniz? 'Devam' diyerek cam kalınlık seçeneklerini detaylandıralım. 'Geri' diyerek ana menüye dönüp diğer seçenekleri keşfedelim.",
+                options: [
+                    { id: 'cam-4mm', text: '4 MM' },
+                    { id: 'cam-6mm', text: '6 MM' },
+                    { id: 'cam-8mm', text: '8 MM' },
+                    { id: 'cam-10mm', text: '10 MM' }
+                ]
+            },
+
+            // CAM 4MM
+            'cam-4mm': {
+                text: "4mm Cam: Zarafet ve Hafifliğin Mükemmel Dengesi. 4mm kalınlığındaki cam, ince profiliyle maksimum estetik sunar. Özellikle dekoratif uygulamalarda ve hafif yüklü alanlarda ideal bir seçimdir. Kullanım Alanları: Dolap kapak içi kaplamaları Aydınlatmalı niş ve raf sistemleri Vitrin ve dekoratif bölmeler Hafif evye altı dolap kapakları Kullanılmaması Gereken Yerler: Ağır mutfak eşyalarının konulduğu raflar Çocuk odası ve yüksek darbe riski olan alanlar Geniş açıklıklı (60cm'den fazla) raf sistemleri. Seçeneklerimiz: Düz • Satine • Reflekte • Füme • Nervürlü • Bronz • Siyah Boyalı Nasıl devam etmek istersiniz? 'Devam' diyerek diğer cam kalınlıklarını inceleyebilir veya 'Geri' ile cam menüsüne dönebilirsiniz.",
+                options: [
+                    { id: 'cam-4mm-duz', text: 'DÜZ' },
+                    { id: 'cam-4mm-siyah', text: 'SİYAH' }
+                ]
+            },
+
+            // CAM 4MM DÜZ
+            'cam-4mm-duz': {
+                text: "Bu seçenek, saflığın ve şeffaflığın en zarif ifadesidir. Işığı olduğu gibi, en duru haliyle geçirerek mekanınıza berraklık ve derinlik katar. Modern ve minimalist tasarımların vazgeçilmezidir. Bu camın görselini incelemek için 'Görsel' sekmesini tıklayın. Diğer 4mm cam seçeneklerini görmek için 'Geri' tuşuna basın.",
+                options: []
+            },
+
+            // CAM 4MM SİYAH
+            'cam-4mm-siyah': {
+                text: "Bu seçenek, sunduğu asil çağrışımlara ek olarak ürünlerine ağırbaşlılık katar. Yüzeyleri olduğundan çok daha tozlu göstermesi ise tek dezavantajıdır",
+                options: []
+            },
+
+            // CAM 6MM
+            'cam-6mm': {
+                text: "6mm Cam: Dayanıklı Zarafetin Mükemmel Dengesi Sağlamlığı zarafetle buluşturan bu seçenek, orta ölçekli raf ve bölme sistemlerinde ideal dengeyi sunar. Geniş açıklıklarda güvenle kullanılabilen 6mm cam, ağır olmadan dayanıklı, şık ama güçlü bir tercihtir. Görseli incelemek için 'Görsel' sekmesini tıklayın veya diğer cam ölçüleri hakkında bilgi almak için 'Geri' tuşuna basın.",
+                options: [
+                    { id: 'cam-6mm-duz', text: 'DÜZ' },
+                    { id: 'cam-6mm-siyah', text: 'SİYAH' }
+                ]
+            },
+
+            // CAM 6MM DÜZ
+            'cam-6mm-duz': {
+                text: "Bu seçenek, saflığın ve şeffaflığın en zarif ifadesidir. Işığı olduğu gibi, en duru haliyle geçirerek mekanınıza berraklık ve derinlik katar. Modern ve minimalist tasarımların vazgeçilmezidir. Bu camın görselini incelemek için 'Görsel' sekmesini tıklayın. Diğer 4mm cam seçeneklerini görmek için 'Geri' tuşuna basın.",
+                options: []
+            },
+
+            // CAM 6MM SİYAH
+            'cam-6mm-siyah': {
+                text: "Bu seçenek, Sunduğu asil çağrışımlara ek olarak ürünlerine ağırbaşlılık katar. Yüzeyleri olduğundan çok daha tozlu göstermesi ise tek dezavantajıdır.",
+                options: []
+            },
+
+            // CAM 8MM
+            'cam-8mm': {
+                text: "8mm Cam: Görkemli Berraklığın İfadesi. Etkileyici kalınlığıyla öne çıkan bu cam, geniş tezgah altı kapakları ve masif raf sistemleri için mükemmeldir. Dayanıklı yapısıyla ağır yüklere meydan okurken, kristal berraklığıyla mekanınızı aydınlatır. Görseli incelemek için 'Görsel' sekmesini tıklayın veya diğer cam ölçüleri hakkında bilgi almak için 'Geri' tuşuna basın.",
+                options: [
+                    { id: 'cam-8mm-duz', text: 'DÜZ' },
+                    { id: 'cam-8mm-siyah', text: 'SİYAH' }
+                ]
+            },
+
+            // CAM 8MM DÜZ
+            'cam-8mm-duz': {
+                text: "Bu seçenek, Saflığın ve şeffaflığın en zarif ifadesidir. Işığı olduğu gibi, en duru haliyle geçirerek mekanınıza berraklık ve derinlik katar. Modern ve minimalist tasarımların vazgeçilmezidir. Bu camın görselini incelemek için 'Görsel' sekmesini tıklayın. Diğer 4mm cam seçeneklerini görmek için 'Geri' tuşuna basın.",
+                options: []
+            },
+
+            // CAM 8MM SİYAH
+            'cam-8mm-siyah': {
+                text: "Bu seçenek, Sunduğu asil çağrışımlara ek olarak ürünlerine ağırbaşlılık katar. Yüzeyleri olduğundan çok daha tozlu göstermesi ise tek dezavantajıdır",
+                options: []
+            },
+
+            // CAM 10MM
+            'cam-10mm': {
+                text: "10 mm Cam: Lüksün Şeffaf Manifestosu. Maksimum dayanıklılık arayanlar için özel olarak tasarlandı. Geniş açıklıklı cam kapaklar ve ağır yük taşıyan raflar için ideal çözüm. Kalın kesitiyle derinlik hissi yaratır, lüks projelerde vurgu unsuru olarak öne çıkar. Görseli incelemek için 'Görsel' sekmesini tıklayın veya diğer cam ölçüleri hakkında bilgi almak için 'Geri' tuşuna basın.",
+                options: [
+                    { id: 'cam-10mm-duz', text: 'DÜZ' },
+                    { id: 'cam-10mm-siyah', text: 'SİYAH' }
+                ]
+            },
+
+            // CAM 10MM DÜZ
+            'cam-10mm-duz': {
+                text: "Bu seçenek, Saflığın ve şeffaflığın en zarif ifadesidir. Işığı olduğu gibi, en duru haliyle geçirerek mekanınıza berraklık ve derinlik katar. Modern ve minimalist tasarımların vazgeçilmezidir. Bu camın görselini incelemek için 'Görsel' sekmesini tıklayın. Diğer 4mm cam seçeneklerini görmek için 'Geri' tuşuna basın.",
+                options: []
+            },
+
+            // CAM 10MM SİYAH
+            'cam-10mm-siyah': {
+                text: "Bu seçenek, Sunduğu asil çağrışımlara ek olarak ürünlerine ağırbaşlılık katar. Yüzeyleri olduğundan çok daha tozlu göstermesi ise tek dezavantajıdır",
+                options: []
+            },
+
+            // AYNALI YÜZEYLER KATEGORİSİ
+            'aynali-yuzeyler': {
+                text: "Aynalar: Mekanınıza Derinlik ve Işık Getiren Sihirli Dokunuş. Aynalar, mobilya tasarımında hem işlevsel hem de dekoratif bir güce sahiptir. Dolap kapaklarına uygulandığında, mekanınıza görsel bir derinlik kazandırarak dar alanları ferah ve geniş bir hale getirir. Işığı yansıtarak odanızı daha aydınlık ve enerjik hissettirirken, aynı zamanda şık ve modern bir atmosfer yaratır. Özel Ayna Çeşitlerimiz: Füme Ayna: Sofistike ve gizemli bir hava katarken, yansımaları yumuşatır. Bronz Ayna: Sıcak ve davetkar tonlarıyla mekana samimi bir zarafet katar. Antik Sarı Ayna: Vintage ve retro tarzı sevenler için, eskimiş bir zarafet hissi verir. Gümüş Flotal Ayna: Klasik ve zamansız bir seçenek olarak, en saf ve net yansımayı sunar. Aynaların bu büyülü dünyasını projenize dahil etmek isterseniz, 'Devam' diyerek detayları konuşalım. Veya 'Geri' tuşuyla ana menüye dönerek diğer seçenekleri keşfetmeye devam edelim.",
+                options: [
+                    { id: 'kapak-uzerine-ayna', text: 'KAPAK ÜZERİNE' }
+                ]
+            },
+
+            // KAPAK ÜZERİNE AYNA
+            'kapak-uzerine-ayna': {
+                text: "Genellikle evlerdeki dolapların bir veya birden fazla kapağının üzerine 4 mm kalınlığında ayna kullanılır. Amaç hem kapak üzerindeki ağırlığı hemde maliyeti minimumda tutmak. Özellikle dar odalarda tercih edilir.",
+                options: [
+                    { id: 'ayna-fume', text: 'FÜME' },
+                    { id: 'ayna-bronz', text: 'BRONZ' },
+                    { id: 'ayna-antik-sari', text: 'ANTİK SARI' },
+                    { id: 'ayna-gumus-flotal', text: 'GÜMÜŞ FLOTAL' }
+                ]
+            },
+
+            // FÜME AYNA
+            'ayna-fume': {
+                text: "Füme Ayna: Gizem ve Modern Zarafetin Buluşması. Füme ayna, geleneksel aynaların aydınlığına sofistike bir alternatif sunar. Siyah ve gri tonlarındaki bu buğulu kaplama, yansımaları yumuşatır ve mekana derin, gizemli bir hava katar. Özellikle modern, endüstriyel veya minimalist tasarımlarda güçlü bir vurgu öğesine dönüşür. Dolap kapaklarında kullanıldığında, ferahlık hissini korurken aynı zamanda özgün ve sanatsal bir dokunuş yaratır. Bu büyüleyici etkiyi yakından görmek için 'Görsel' sekmesini tıklayabilir veya 'Geri' tuşuyla diğer ayna seçeneklerimize dönebilirsiniz.",
+                options: []
+            },
+
+            // BRONZ AYNA
+            'ayna-bronz': {
+                text: "Bronz Ayna: Sıcaklığın ve Lüksün Yansıması. Bronz ayna, mekanınıza davetkâr bir sıcaklık ve lüks bir karakter kazandırır. Geleneksel gümüş aynalardan farklı olarak, yansımaları altın ve bakır tonlarıyla yumuşatarak ortama samimi ve zengin bir atmosfer yaratır. Özellikle klasik, modern-klasik veya bohem tarzındaki mekanlarda mükemmel bir uyum sağlar. Dolap kapaklarında kullanıldığında, mekanı olduğundan daha ferah ve davetkâr hissettirirken, sofistike ve sıcak bir dokunuş sunar. Bu lüks etkiyi yakından görmek için 'Görsel' sekmesini tıklayabilir veya 'Geri' tuşuyla diğer ayna seçeneklerimize dönebilirsiniz.",
+                options: []
+            },
+
+            // ANTİK SARI AYNA
+            'ayna-antik-sari': {
+                text: "Antik Sarı Ayna: Zamansız Zarafetin İzleri. Antik sarı ayna, geçmişin ihtişamını ve romantizmini günümüze taşıyan büyüleyici bir seçenektir. Soluk altın tonları ve hafif buğulu yüzeyi, her yansımaya yumuşak, hikayeli bir karakter katar. Klasik, vintage veya shabby-chic tarzdaki mekanlar için vazgeçilmezdir. Dolap kapaklarında kullanıldığında, mekana sıcak, samimi ve nostaljik bir hava katarken, derinlik ve asil bir zarafet hissi sunar. Bu zamansız güzelliği yakından görmek için 'Görsel' sekmesini tıklayabilir veya 'Geri' tuşuyla diğer ayna seçeneklerimize dönebilirsiniz.",
+                options: []
+            },
+
+            // GÜMÜŞ FLOTAL AYNA
+            'ayna-gumus-flotal': {
+                text: "Gümüş Flotal Ayna: Klasik Berraklığın Modern Yansıması. Gümüş flotal ayna, arkasındaki gümüş kaplama sayesinde son derece net, parlak ve derinlikli bir yansıma sunar. Bu özelliği ile mekanınıza saf bir ışık ve gerçek bir ferahlık hissi katar. Modern, minimalist veya endüstriyel tarzdaki mekanlarla mükemmel uyum sağlar. Dolap kapaklarında kullanıldığında, mekanı olduğundan daha geniş ve aydınlık gösterirken, temiz ve keskin çizgileriyle vazgeşilmez bir şıklık sunar. Bu kristal berraklığı yakından görmek için 'Görsel' sekmesini tıklayabilir veya 'Geri' tuşuyla diğer ayna seçeneklerimize dönebilirsiniz.",
+                options: []
+            },
+
+            // KUMAŞ DOKULU ALANLAR KATEGORİSİ
+            'kumas-dokulu-alanlar': {
+                text: "Kumaşlar: Mobilyanıza Dokunulan Bir Kimlik. Kumaşlar, mobilyanıza sadece bir yüzey kaplaması değil, aynı zamanda bir karakter ve ruh kazandırır. Oturma grupları, yatak başlıkları, dekoratif yastıklar ve puf gibi ürünlerde kullanılan kumaşlar, mekanınıza konfor, sıcaklık ve tarzınızı yansıtan bir estetik katar. Doğru kumaş seçimi, mobilyanızın ömrünü uzatırken, günlük yaşamınızda size keyifli bir dokunsal deneyim sunar. En çok tercih edilen kumaş türlerimiz şunlardır: Kadife: Lüksün ve yumuşaklığın simgesi. Keten: Doğal ve nefes alabilen bir konfor. Nubuk: Zarif ve kadifemsi bir dokunuş. Deri: Dayanıklı ve sofistike bir şıklık. İpek: Eşsiz bir parıltı ve lüks hissi. Bu kumaş türlerinden birini seçerek detayları öğrenebilir veya 'Geri' tuşuyla ana menüye dönüş yapabilirsiniz.",
+                options: [
+                    { id: 'kadife', text: 'KADİFE' },
+                    { id: 'keten', text: 'KETEN' },
+                    { id: 'nubuk', text: 'NUBUK' },
+                    { id: 'deri', text: 'DERİ' }
+                ]
+            },
+
+            // KADİFE
+            'kadife': {
+                text: "Kadife: Dokunmanın Zarafeti. Kadife, lüksün ve konforun en zarif ifadelerinden biridir. Işığa göre değişen yumuşak ışıltısı ve benzersiz dokusuyla her mekana sofistike bir hava katar. Özellikle oturma gruplarında, yatak başlıklarında ve dekoratif yastıklarda kullanıldığında, hem görsel hem de dokunsal bir şölen sunar. Avantajları: Şıklık: Derin, zengin renkleri ve yumuşak ışıltısıyla lüks bir atmosfer yaratır. Konfor: Yumuşacık dokusuyla her dokunuşta rahatlık hissi verir. Dayanıklılık: Kaliteli kadifeler, doğru bakım ile uzun yıllar dayanabilir. İdeal Kullanım Alanları: Oturma odaları ve özel dinlenme alanları. Yatak odası mobilyaları. Dekoratif aksesuarlar ve yastıklar. Kadifenin büyüsünü keşfetmek için 'Görsel' sekmesine tıklayın veya 'Geri' tuşuyla diğer kumaş seçeneklerimize dönün.",
+                options: []
+            },
+
+            // KETEN
+            'keten': {
+                text: "Keten, Doğanın bize sunduğu en asil dokulardan biridir. Nefes alabilen yapısı ve hafif pütürlü dokusuyla hem serinletici hem de son derece konforludur. Işığı yumuşak bir şekilde yansıtan mat yüzeyi, mekanınıza sakin, huzurlu ve doğal bir atmosfer kazandırır. Her mevsim kullanım için idealdir. Avantajları: Doğallık: Yüksek nefes alabilirliği ile yazın serin, kışın sıcak tutar. Sağlamlık: Dayanıklı lif yapısı sayesinde yıllarca güvenle kullanılır. Şıklık: Yalın ve sade dokusu, minimalist ve İskandinav tarzı mekanlarla mükemmel uyum sağlar. İdeal Kullanım Alanları: Yazlık oturma grupları ve sandalyeler Yatak başlıkları ve dekoratif yastıklar Doğal ve sakin bir atmosfer istenen tüm iç mekanlar Ketenin doğal güzelliğini yakından görmek için 'Görsel' sekmesine tıklayın veya 'Geri' tuşuyla diğer kumaş seçeneklerimize dönün.",
+                options: []
+            },
+
+            // NUBUK
+            'nubuk': {
+                text: "Nubuk: Doğallık ve Asillik. Nubuk, derinin zımparalanarak kadifemsi bir dokuya kavuşturulmuş en özel halidir. Yumuşak, tüylü yüzeyi ile benzersiz bir dokunuş deneyimi sunarken, doğal görünümü ve dayanıklı yapısıyla göz doldurur. Işığı hafifçe emen mat yüzeyi, mekanınıza sıcak, davetkar ve sofistike bir hava katar. Avantajları: Dokunsal Konfor: İpeksi yumuşaklıkta, ele harika bir his veren yüzey. Dayanıklılık: Yıpranmış görünümü sayesinde küçük çizikler ve izler kolayca belli olmaz. Şıklık: Doğal ve minimalist bir lüks anlayışı sunar. İdeal Kullanım Alanları: Lüks oturma grupları ve şık koltuklar. Yatak başlıkları ve dekoratif aksesuarlar. Özel ofisler ve tasarım odaları. Nubukun büyüleyici dokusunu yakından görmek için 'Görsel' sekmesine tıklayın veya 'Geri' tuşuyla diğer kumaş seçeneklerimize dönün.",
+                options: []
+            },
+
+            // DERİ
+            'deri': {
+                text: "Deri: Zamansız Lüks ve Dayanıklılığın Temsilcisi. Deri, mobilya dünyasında vazgeçilmez bir klasiktir. Kendine özgü kokusu, soylu duruşu ve yıllar geçtikçe kazandığı karakterle, sadece bir kumaş değil, bir yaşam tarzı ifadesidir. Dayanıklı yapısı ve kolay temizlenebilir olması, onu günlük kullanımda pratik; zarif dokusu ve lüks görünümü ise vazgeçilmez kılar. Avantajları: Dayanıklılık: Doğru bakım ile ömür boyu kullanılabilir, yıllar içinde güzel bir patina kaplanır. Kolay Bakım: Lekelere ve toza karşı dirençlidir, nemli bir bezle silinerek temizlenebilir. Zamansız Şıklık: Klasik ve modern stillerin hepsine uyum sağlayan, asla modası geçmeyen bir estetik sunar. İdeal Kullanım Alanları: Ofis koltukları ve yemek odası sandalyeleri. Lüks oturma grupları ve koltuk takımları. Geleneksel ve modern tarzdaki tüm yaşam alanları. Derinin ihtişamını yakından görmek için 'Görsel' sekmesine tıklayın veya 'Geri' tuşuyla diğer kumaş seçeneklerimize dönün.",
+                options: []
+            },
+
+            // DİĞER DETAYLAR KATEGORİSİ
+            'diger-detaylar': {
+                text: "Diğer Detaylar: Sınırsız Hayal Gücünüzün Son Dokunuşları. Mobilyalar, evlerinize kattığı zarafet, şıklık ve fonksiyonellikle, artık günlük eşyalar olmaktan çok daha fazlasıdır. Bizimle birlikte, günümüz moda anlayışının sınırlarını zorlarken, aynı zamanda kendi hayal gücünüzü ve özgün tarzınızı keşfetmenize olanak sağlayan bir yolculuğa çıkacaksınız. Haliyle, mükemmelliğin ve kişiselleştirmenin bir sınırı yok. Özel kesimler, eşsiz mekanik sistemler veya tamamen size özel bir tasarım. Buradaki her bir detay, projenizi tamamlayacak önemli birer parça. İşte tam da bu noktada, biz devreye giriyoruz. 'Diğer Detaylar' başlığı altındaki tüm bu özel talepleriniz, teknik detaylar ve uygulama süreçleri için mimarımız ve baş tasarım danışmanımız, engin tecrübesiyle hizmetinize sunmak için sabırsızlanıyor. Dilerseniz mimarımız veya baş tasarım danışmanımız hakkında otobiyografilerini sizinle paylaşabilirim. Lütfen bize ulaşın, hayalinizdeki mobilyayı birlikte tasarlayalım.",
+                options: []
+            }
+        };
+
+        // SES SİSTEMİNİ HAZIRLA
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                console.log('Ses desteklenmiyor:', e);
+            }
+        }
+
+        // KISA TIK SESİ
+        function playClickSound() {
+            if (!audioContext) return;
+            
+            try {
+                const now = audioContext.currentTime;
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(800, now);
+                
+                gainNode.gain.setValueAtTime(0, now);
+                gainNode.gain.linearRampToValueAtTime(0.2, now + 0.02);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                
+                oscillator.start(now);
+                oscillator.stop(now + 0.1);
+                
+            } catch (error) {
+                console.log('Ses hatası:', error);
+            }
+        }
+
+        // SES EFEKTİ ÇUBUKLARINI HAREKETLENDİR
+        function startAudioBars() {
+            const bars = document.querySelectorAll('.centered-bar, .mini-bar');
+            bars.forEach(bar => {
+                bar.classList.add('moving');
+            });
+        }
+
+        // SES EFEKTİ ÇUBUKLARINI DURDUR
+        function stopAudioBars() {
+            const bars = document.querySelectorAll('.centered-bar, .mini-bar');
+            bars.forEach(bar => {
+                bar.classList.remove('moving');
+            });
+        }
+
+        // SESİ DURDUR
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                speechSynthesis.cancel();
+                stopAudioBars();
+            }
+        }
+
+        // SESLİ KONUŞMA - ERKEK SESİ VE NORMAL HIZ
+        function speakText(text) {
+            return new Promise((resolve) => {
+                if ('speechSynthesis' in window) {
+                    stopSpeech();
+                    
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'tr-TR';
+                    utterance.rate = 1.0;
+                    utterance.pitch = 0.9;
+                    utterance.volume = 1;
+                    
+                    const voices = speechSynthesis.getVoices();
+                    let maleVoice = voices.find(voice => 
+                        voice.lang === 'tr-TR' && 
+                        voice.name.toLowerCase().includes('male')
+                    );
+                    
+                    if (!maleVoice) {
+                        maleVoice = voices.find(voice => 
+                            voice.lang === 'tr-TR' && 
+                            (voice.name.toLowerCase().includes('erkek') || 
+                             voice.name.toLowerCase().includes('male'))
+                        );
+                    }
+                    
+                    if (maleVoice) {
+                        utterance.voice = maleVoice;
+                    }
+                    
+                    utterance.onstart = function() {
+                        startAudioBars();
+                    };
+                    
+                    utterance.onend = function() {
+                        stopAudioBars();
+                        resolve();
+                    };
+                    
+                    utterance.onerror = function(event) {
+                        stopAudioBars();
+                        resolve();
+                    };
+                    
+                    speechSynthesis.speak(utterance);
+                    currentSpeech = utterance;
+                } else {
+                    resolve();
+                }
+            });
+        }
+
+        // SES EFEKTİNİ GÖSTER
+        function showAudioEffect() {
+            const audioContainer = document.getElementById('audioContainer');
+            audioContainer.style.display = 'flex';
+            setTimeout(() => {
+                audioContainer.style.opacity = '1';
+            }, 100);
+        }
+
+        // SES EFEKTİNİ YUKARI SAĞA TAŞI
+        function moveAudioToTopRight() {
+            const audioContainer = document.getElementById('audioContainer');
+            const audioTopRight = document.getElementById('audioTopRight');
+            
+            audioContainer.style.opacity = '0';
+            
+            setTimeout(() => {
+                audioContainer.style.display = 'none';
+                
+                audioTopRight.style.display = 'flex';
+                setTimeout(() => {
+                    audioTopRight.style.opacity = '1';
+                }, 100);
+            }, 500);
+        }
+
+        // MENÜYÜ GÖSTER
+        function showMenu(menuType) {
+            const mainMenu = document.getElementById('mainMenuContainer');
+            const contentScreen = document.getElementById('contentScreen');
+            
+            mainMenu.style.display = 'none';
+            contentScreen.style.display = 'none';
+            
+            if (menuType === 'main') {
+                mainMenu.style.display = 'block';
+                document.getElementById('backButton').classList.remove('show');
+                setTimeout(() => {
+                    mainMenu.style.opacity = '1';
+                }, 100);
+            } else if (menuType === 'content') {
+                contentScreen.style.display = 'block';
+                document.getElementById('backButton').classList.add('show');
+                setTimeout(() => {
+                    contentScreen.style.opacity = '1';
+                }, 100);
+            }
+        }
+
+        // İÇERİK EKRANINI GÖSTER
+        function showContentScreen(categoryId) {
+            const contentDataItem = contentData[categoryId];
+            if (!contentDataItem) return;
+
+            const contentText = document.getElementById('contentText');
+            const contentOptions = document.getElementById('contentOptions');
+            
+            contentText.textContent = contentDataItem.text;
+            
+            contentOptions.innerHTML = '';
+            if (contentDataItem.options && contentDataItem.options.length > 0) {
+                contentDataItem.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'content-option';
+                    button.textContent = option.text;
+                    button.onclick = () => onOptionClick(option.id);
+                    contentOptions.appendChild(button);
+                });
+            }
+            
+            showMenu('content');
+            currentCategory = categoryId;
+            
+            speakText(contentDataItem.text);
+        }
+
+        // KATEGORİ TIKLANDIĞINDA
+        function onCategoryClick(category) {
+            playClickSound();
+            menuHistory.push({ type: 'menu', id: currentMenu });
+            currentMenu = 'content';
+            showContentScreen(category);
+        }
+
+        // SEÇENEK TIKLANDIĞINDA
+        function onOptionClick(optionId) {
+            playClickSound();
+            menuHistory.push({ type: 'content', id: currentCategory });
+            showContentScreen(optionId);
+        }
+
+        // GERİ BUTONU - DÜZELTİLMİŞ VERSİYON
+        function goBack() {
+            stopSpeech();
+            playClickSound();
+            
+            setTimeout(() => {
+                if (menuHistory.length > 0) {
+                    const previous = menuHistory.pop();
+                    
+                    if (previous.type === 'menu') {
+                        showMenu('main');
+                        setTimeout(() => {
+                            speakText("Ana menüye döndünüz. Hangi kategoriyi keşfetmek istersiniz?");
+                        }, 500);
+                    } else if (previous.type === 'content') {
+                        showContentScreen(previous.id);
+                    }
+                } else {
+                    showMenu('main');
+                    setTimeout(() => {
+                        speakText("Ana menüye döndünüz. Hangi kategoriyi keşfetmek istersiniz?");
+                    }, 500);
+                }
+            }, 100);
+        }
+
+        // İNTROYU GEÇ FONKSİYONU
+        function skipIntro() {
+            introSkipped = true;
+            stopSpeech();
+            playClickSound();
+            
+            const skipIntroBtn = document.getElementById('skipIntroBtn');
+            skipIntroBtn.style.opacity = '0';
+            setTimeout(() => {
+                skipIntroBtn.style.display = 'none';
+            }, 500);
+            
+            moveAudioToTopRight();
+            showMenu('main');
+            
+            setTimeout(() => {
+                const shortSpeech = "Ana bileşenleri sizin için derledik. En temel parça, gövde ile başlıyoruz. Hazırsanız, devam etmek için aşağıdaki sekmeye tıklayın!";
+                speakText(shortSpeech);
+                
+                const menuBoxes = document.querySelectorAll('#mainMenuContainer .menu-box');
+                menuBoxes.forEach(box => {
+                    box.addEventListener('click', function() {
+                        const category = this.getAttribute('data-category');
+                        onCategoryClick(category);
+                    });
+                });
+            }, 500);
+        }
+
+        // SİSTEMİ AKTİVE ET
+        function activateSystem() {
+            const activateBtn = document.getElementById('activateBtn');
+            activateBtn.style.display = 'none';
+            
+            const letterContainer = document.getElementById('letterContainer');
+            const handwritingContainer = document.getElementById('handwritingContainer');
+            
+            const letters = letterContainer.querySelectorAll('.letter');
+            letters.forEach(letter => {
+                const mask = document.createElement('div');
+                mask.className = 'text-mask';
+                mask.style.animationDelay = '0s';
+                letter.style.position = 'relative';
+                letter.style.overflow = 'hidden';
+                letter.appendChild(mask);
+            });
+            
+            const handwritingChars = handwritingContainer.querySelectorAll('.handwriting-char');
+            handwritingChars.forEach(char => {
+                const mask = document.createElement('div');
+                mask.className = 'text-mask';
+                mask.style.animationDelay = '0s';
+                char.style.position = 'relative';
+                char.style.overflow = 'hidden';
+                char.appendChild(mask);
+            });
+            
+            const screenDivider = document.getElementById('screenDivider');
+            const blackSide = document.getElementById('blackSide');
+            
+            screenDivider.classList.add('active');
+            blackSide.classList.add('active');
+            
+            document.body.classList.add('black-bg');
+            
+            if (!audioContext) {
+                initAudio();
+            }
+            
+            setTimeout(() => {
+                playClickSound();
+            }, 300);
+            
+            setTimeout(() => {
+                letterContainer.classList.add('fade-out');
+                handwritingContainer.classList.add('fade-out');
+                
+                setTimeout(() => {
+                    letterContainer.style.display = 'none';
+                    handwritingContainer.style.display = 'none';
+                    
+                    showAudioEffect();
+                    
+                    setTimeout(() => {
+                        const firstSpeech = "Merhaba. Ben Usta EY AY. Yapay zeka destekli içerik kütüphaneciniz olarak, sizi mobilyanın en temel bileşenlerinden başlayıp en ince detaylarına uzanan bir yolculuğa davet ediyorum. Burada her seçim, her bilgi ve her detay; doğru tercihler yapmanız için hazırlanmış bir rehber olacak. Hazırsanız, ana bileşenlere geçelim.";
+                        
+                        setTimeout(() => {
+                            const skipIntroBtn = document.getElementById('skipIntroBtn');
+                            skipIntroBtn.classList.add('show');
+                        }, 1000);
+                        
+                        speakText(firstSpeech).then(() => {
+                            if (!introSkipped) {
+                                setTimeout(() => {
+                                    moveAudioToTopRight();
+                                    showMenu('main');
+                                    
+                                    const menuBoxes = document.querySelectorAll('#mainMenuContainer .menu-box');
+                                    menuBoxes.forEach(box => {
+                                        box.addEventListener('click', function() {
+                                            const category = this.getAttribute('data-category');
+                                            onCategoryClick(category);
+                                        });
+                                    });
+                                    
+                                    setTimeout(() => {
+                                        const secondSpeech = "Ana bileşenleri sizin için derledik. En temel parça, gövde ile başlıyoruz. Hazırsanız, devam etmek için aşağıdaki sekmeye tıklayın!";
+                                        speakText(secondSpeech);
+                                    }, 500);
+                                    
+                                }, 500);
+                            }
+                        });
+                        
+                    }, 500);
+                    
+                }, 500);
+                
+            }, 2000);
+        }
+
+        function createLetterAnimation() {
+            const letters = ['U', 'S', 'T', 'A', ' ', 'A', 'I'];
+            const container = document.getElementById('letterContainer');
+            
+            letters.forEach((letter, index) => {
+                if (letter === ' ') {
+                    const space = document.createElement('div');
+                    space.className = 'space';
+                    container.appendChild(space);
+                } else {
+                    const span = document.createElement('span');
+                    span.className = 'letter';
+                    span.textContent = letter;
+                    span.style.animationDelay = `${index * 0.15}s`;
+                    container.appendChild(span);
+                }
+            });
+        }
+
+        // EL YAZISI HARFLERİNİ TEK TEK OLUŞTUR
+        function createHandwritingText() {
+            const text = "Dijital İçerik Kütüphaneniz";
+            const container = document.getElementById('handwritingContainer');
+            
+            for (let i = 0; i < text.length; i++) {
+                const charSpan = document.createElement('span');
+                charSpan.className = 'handwriting-char';
+                charSpan.textContent = text[i];
+                charSpan.style.animationDelay = `${3 + (i * 0.1)}s`;
+                
+                if (text[i] === ' ') {
+                    charSpan.style.margin = '0 8px';
+                }
+                
+                container.appendChild(charSpan);
+            }
+        }
+
+        // Sayfa yüklendiğinde animasyonları başlat ve ses sistemini hazırla
+        window.addEventListener('load', function() {
+            createLetterAnimation();
+            createHandwritingText();
+            initAudio();
+            
+            if ('speechSynthesis' in window) {
+                speechSynthesis.getVoices();
+            }
+        });
+
+        // Sayfa kapanırken veya yenilenirken sesi durdur
+        window.addEventListener('beforeunload', handlePageUnload);
+        window.addEventListener('unload', handlePageUnload);
+        window.addEventListener('pagehide', handlePageUnload);
+
+        function handlePageUnload() {
+            stopSpeech();
+        }
+    </script>
+</body>
+</html>

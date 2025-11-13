@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usta AI - Fiyatlandırma</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: #1c1c1c;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #333333, #555555);
+            color: #e0e0e0;
+            padding: 15px 20px;
+            text-align: center;
+            border-bottom: 1px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-content {
+            text-align: left;
+            flex: 1;
+        }
+
+        .header h1 {
+            font-size: 1.2em;
+            margin-bottom: 2px;
+        }
+
+        .header p {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+
+        .home-btn {
+            background: linear-gradient(135deg, #ff6600, #ff9933);
+            color: #1c1c1c;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+
+        .home-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+            min-height: 400px;
+            background: #1c1c1c;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .product-btn {
+            background: linear-gradient(135deg, #2a2a2a 0%, #3a3a3a 100%);
+            color: #e0e0e0;
+            border: 2px solid #444;
+            padding: 15px 8px;
+            border-radius: 12px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            border-color: #666;
+        }
+
+        .product-btn.selected {
+            background: linear-gradient(135deg, #ff6600, #ff9933);
+            color: #1c1c1c;
+            border-color: #ff6600;
+        }
+
+        .option-grid {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: #2a2a2a;
+            border: 2px solid #444;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            color: #e0e0e0;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+            border-color: #666;
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, #ff6600, #ff9933);
+            color: #1c1c1c;
+            border-color: #ff6600;
+        }
+
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border: 2px solid #444;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        .checkbox-option:hover {
+            background: #3a3a3a;
+            border-color: #666;
+        }
+
+        .checkbox-option.selected {
+            background: linear-gradient(135deg, #ff6600, #ff9933);
+            color: #1c1c1c;
+            border-color: #ff6600;
+        }
+
+        .checkbox-option input {
+            width: 18px;
+            height: 18px;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #444;
+            border-radius: 10px;
+            font-size: 1em;
+            margin-top: 10px;
+            font-family: inherit;
+            background: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        .text-input::placeholder {
+            color: #888;
+        }
+
+        .number-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #444;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            text-align: center;
+            background: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        .dimension-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #444;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            text-align: center;
+            background: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        .back-btn {
+            background: #555;
+            color: #e0e0e0;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #ff6600, #ff9933);
+            color: #1c1c1c;
+        }
+
+        .nav-btn:disabled {
+            background: #444;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+        }
+
+        .section-title {
+            color: #ff9933;
+            margin: 20px 0 10px 0;
+            font-size: 1.1em;
+            border-left: 4px solid #ff6600;
+            padding-left: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #e0e0e0;
+        }
+
+        .dimension-unit {
+            position: relative;
+        }
+
+        .dimension-unit::after {
+            content: "cm";
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            font-weight: 600;
+        }
+
+        .warning-screen {
+            text-align: center;
+            padding: 40px 20px;
+            background: #1c1c1c;
+        }
+
+        .warning-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .warning-text {
+            background: #2a2a2a;
+            border: 2px solid #444;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #e0e0e0;
+        }
+
+        .countdown {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #ff6600;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            margin-bottom: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid #444;
+            color: #e0e0e0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .photo-reminder {
+            background: #2a2a2a;
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            color: #e0e0e0;
+        }
+
+        .photo-reminder strong {
+            color: #ff9933;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .alert-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .alert-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .alert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        .alert-cancel {
+            background: #555;
+            color: #e0e0e0;
+        }
+
+        .alert-confirm {
+            background: linear-gradient(135deg, #ff6600, #ff9933);
+            color: #1c1c1c;
+        }
+
+        .ai-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #2a2a2a;
+            border-radius: 10px;
+            font-style: italic;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            color: #ff9933;
+            border: 2px solid #444;
+        }
+
+        .price-range {
+            background: linear-gradient(135deg, #ff6600, #ff9933);
+            color: #1c1c1c;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .price-range h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .price-amount {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .price-note {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        .architect-note {
+            background: #2a2a2a;
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.9em;
+            line-height: 1.5;
+            color: #ff9933;
+            font-weight: 800;
+            font-style: italic;
+        }
+
+        .premium-note {
+            background: linear-gradient(135deg, #ff6600, #ff9933);
+            color: #1c1c1c;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 0.9em;
+            line-height: 1.5;
+            font-weight: 900;
+            font-style: italic;
+            box-shadow: 0 5px 15px rgba(255, 102, 0, 0.3);
+        }
+
+        h2 {
+            color: #e0e0e0;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #b0b0b0;
+        }
+
+        /* Sadece ana ekranda görünecek içerik */
+        .main-screen-content {
+            display: none;
+        }
+
+        #screen-product .main-screen-content {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- YENİ HEADER YAPISI -->
+        <div class="header">
+            <div class="header-content">
+                <h1>🏠 Usta AI</h1>
+                <p>Hızlı fiyat teklifi alın</p>
+            </div>
+            <button class="home-btn" onclick="restartApp()">🏠 Ana Sayfa</button>
+        </div>
+
+        <!-- Ürün Seçim Ekranı -->
+        <div class="screen active" id="screen-product">
+            <div class="main-screen-content">
+                <h2>Ürün Seçin</h2>
+                <div class="product-grid">
+                    <button class="product-btn" data-product="MUTFAK DOLABI">🍳 Mutfak Dolabı</button>
+                    <button class="product-btn" data-product="GARDROP">👔 Gardırop</button>
+                    <button class="product-btn" data-product="ŞİFONYER">🛏️ Şifonyer</button>
+                    <button class="product-btn" data-product="TV ÜNİTESİ">📺 TV Ünitesi</button>
+                    <button class="product-btn" data-product="PORTMANTO">🧥 Portmanto</button>
+                    <button class="product-btn" data-product="BANYO DOLABI">🚿 Banyo Dolabı</button>
+                    <button class="product-btn" data-product="KAHVE KÖŞESİ">☕ Kahve Köşesi</button>
+                    <button class="product-btn" data-product="ODA KAPILARI">🚪 Oda Kapıları</button>
+                    <button class="product-btn" data-product="DUVAR PANELİ">🖼️ Duvar Paneli</button>
+                    <button class="product-btn" data-product="DİĞERLERİ">📦 Diğerleri</button>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" disabled>Geri</button>
+                <button class="nav-btn next-btn" id="next-product" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- MEVCUT 7 KATEGORİ EKRANLARI -->
+        <!-- ÖLÇÜ EKRANI -->
+        <div class="screen" id="screen-dimensions">
+            <h2>Ürün ölçülerini girin</h2>
+            
+            <div class="section-title">Genişlik</div>
+            <div class="dimension-unit">
+                <input type="number" class="dimension-input" placeholder="0" id="input-width">
+            </div>
+
+            <div class="section-title">Yükseklik</div>
+            <div class="dimension-unit">
+                <input type="number" class="dimension-input" placeholder="0" id="input-height">
+            </div>
+
+            <div class="section-title">Derinlik</div>
+            <div class="dimension-unit">
+                <input type="number" class="dimension-input" placeholder="0" id="input-depth">
+            </div>
+
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-product')">Geri</button>
+                <button class="nav-btn next-btn" id="next-dimensions" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- MUTFAK DOLABI EK ÜRÜNLER -->
+        <div class="screen" id="screen-kitchen-appliances">
+            <h2>Mutfak dolap alanındaki ürünleri işaretleyin</h2>
+            <div class="option-grid">
+                <div class="checkbox-option">
+                    <input type="checkbox" id="appliance-fridge" data-appliance="BUZDOLABI">
+                    <label for="appliance-fridge">Buzdolabı</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="appliance-washer" data-appliance="ÇAMAŞIR MAKİNASI">
+                    <label for="appliance-washer">Çamaşır Makinası</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="appliance-oven" data-appliance="FIRIN">
+                    <label for="appliance-oven">Fırın</label>
+                </div>
+                <div class="checkbox-option">
+                    <input type="checkbox" id="appliance-dishwasher" data-appliance="BULAŞIK MAKİNASI">
+                    <label for="appliance-dishwasher">Bulaşık Makinası</label>
+                </div>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-dimensions')">Geri</button>
+                <button class="nav-btn next-btn" id="next-kitchen-appliances">Devam</button>
+            </div>
+        </div>
+
+        <!-- GÖVDE MALZEMESİ -->
+        <div class="screen" id="screen-body">
+            <h2>Gövde malzemesini seçin</h2>
+            <div class="option-grid">
+                <button class="option-btn" data-body="HAM MDF">HAM MDF</button>
+                <button class="option-btn" data-body="MDF LAM">MDF LAM</button>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" id="back-body">Geri</button>
+                <button class="nav-btn next-btn" id="next-body" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- YÜZEY DOKUSU -->
+        <div class="screen" id="screen-texture">
+            <h2>Yüzey dokusunu seçin</h2>
+            <div class="option-grid">
+                <button class="option-btn" data-texture="MAT">MAT</button>
+                <button class="option-btn" data-texture="PARLAK">PARLAK</button>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-body')">Geri</button>
+                <button class="nav-btn next-btn" id="next-texture" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- GÖVDE YÜZEY DESENİ -->
+        <div class="screen" id="screen-cover-type">
+            <h2>Gövde yüzey desenini seçin</h2>
+            <div id="cover-type-options" class="option-grid">
+                <!-- Dinamik olarak yüklenecek -->
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-texture')">Geri</button>
+                <button class="nav-btn next-btn" id="next-cover-type" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- MOBİLYA KAPAK SAYISI -->
+        <div class="screen" id="screen-mobilya-covers">
+            <h2>Mobilya kapak sayısını girin</h2>
+            <input type="number" class="number-input" placeholder="Mobilya kapak sayısı" id="input-mobilya-covers" min="0">
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-cover-type')">Geri</button>
+                <button class="nav-btn next-btn" id="next-mobilya-covers" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- KAPAK MALZEMESİ -->
+        <div class="screen" id="screen-covers">
+            <h2>Kapak malzemesini seçin</h2>
+            <div class="option-grid">
+                <button class="option-btn" data-cover="HAM MDF">HAM MDF</button>
+                <button class="option-btn" data-cover="MDF LAM">MDF LAM</button>
+                <button class="option-btn" data-cover="AKRİLİK">AKRİLİK</button>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-mobilya-covers')">Geri</button>
+                <button class="nav-btn next-btn" id="next-covers" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- KAPAK YÜZEY DOKUSU -->
+        <div class="screen" id="screen-cover-texture">
+            <h2>Kapak yüzey dokusunu seçin</h2>
+            <div id="cover-texture-options" class="option-grid">
+                <!-- Dinamik olarak yüklenecek -->
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-covers')">Geri</button>
+                <button class="nav-btn next-btn" id="next-cover-texture" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- KAPAK YÜZEY DESENİ -->
+        <div class="screen" id="screen-cover-type2">
+            <h2>Kapak yüzey desenini seçin</h2>
+            <div id="cover-type2-options" class="option-grid">
+                <!-- Dinamik olarak yüklenecek -->
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-cover-texture')">Geri</button>
+                <button class="nav-btn next-btn" id="next-cover-type2" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- ALÜMİNYUM KAPAK SAYISI -->
+        <div class="screen" id="screen-aluminum-count">
+            <h2>Sadece alüminyum çerçeve kapak sayısını girin</h2>
+            <input type="number" class="number-input" placeholder="Alüminyum kapak sayısı" id="input-aluminum-count" min="0">
+            <div class="navigation">
+                <button class="nav-btn back-btn" id="back-aluminum-count">Geri</button>
+                <button class="nav-btn next-btn" id="next-aluminum-count" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- ALÜMİNYUM RENK -->
+        <div class="screen" id="screen-aluminum-color">
+            <h2>Alüminyum renk seçin</h2>
+            <div class="option-grid">
+                <button class="option-btn" data-color="SİYAH">SİYAH</button>
+                <button class="option-btn" data-color="ELOKSAL">ELOKSAL</button>
+                <button class="option-btn" data-color="PARLAK KROM">PARLAK KROM</button>
+                <button class="option-btn" data-color="SATİNE">SATİNE</button>
+                <button class="option-btn" data-color="SARI GOLD">SARI GOLD</button>
+                <button class="option-btn" data-color="ANTİK SARI">ANTİK SARI</button>
+                <button class="option-btn" data-color="ROSE GOLD">ROSE GOLD</button>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-aluminum-count')">Geri</button>
+                <button class="nav-btn next-btn" id="next-aluminum-color" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- ALÜMİNYUM DESEN -->
+        <div class="screen" id="screen-aluminum-pattern">
+            <h2>Alüminyum desen seçin</h2>
+            <div id="aluminum-pattern-options" class="option-grid">
+                <!-- Dinamik olarak yüklenecek -->
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-aluminum-color')">Geri</button>
+                <button class="nav-btn next-btn" id="next-aluminum-pattern" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- KAPAK UYARI EKRANI -->
+        <div class="screen" id="screen-covers-warning">
+            <div class="warning-screen">
+                <div class="warning-icon">⚠️</div>
+                <h2>Kapak Sayısı Uyarısı</h2>
+                <div class="warning-text">
+                    <strong>Mobilya veya alüminyum kapak sayısı girmediniz.</strong><br><br>
+                    Bu şekilde devam etmek istiyor musunuz?
+                </div>
+                <div class="alert-buttons">
+                    <button class="alert-btn alert-cancel" onclick="goBackToCovers()">Geri Dön & Düzelt</button>
+                    <button class="alert-btn alert-confirm" onclick="continueWithoutCovers()">Evet, Devam Et</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAYILAR -->
+        <div class="screen" id="screen-counts">
+            <h2>Çekmece ve raf sayılarını girin</h2>
+            
+            <div class="section-title">Çekmece Sayısı</div>
+            <input type="number" class="number-input" placeholder="Çekmece sayısı" id="input-drawers" min="0">
+            
+            <div class="section-title">Toplam Raf Sayısı</div>
+            <input type="number" class="number-input" placeholder="Raf sayısı" id="input-shelves-count" min="0">
+            
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="previousScreenFromCounts()">Geri</button>
+                <button class="nav-btn next-btn" id="next-counts">Devam</button>
+            </div>
+        </div>
+
+        <!-- AKSESUARLAR -->
+        <div class="screen" id="screen-accessories">
+            <h2>Aksesuar seçenekleri</h2>
+            
+            <div class="section-title">Çekmece Sistemleri</div>
+            <div class="option-grid">
+                <button class="option-btn" data-drawer-system="SAMET">SAMET</button>
+                <button class="option-btn" data-drawer-system="BLUM">BLUM</button>
+                <button class="option-btn" data-drawer-system="HAFELE">HAFELE</button>
+                <button class="option-btn" data-drawer-system="HETTICH">HETTICH</button>
+            </div>
+
+            <div class="section-title">Çekmece Tipi</div>
+            <div class="option-grid">
+                <button class="option-btn" data-drawer-type="TELESKOPİK">TELESKOPİK</button>
+                <button class="option-btn" data-drawer-type="MANDALLI">MANDALLI</button>
+                <button class="option-btn" data-drawer-type="BASAÇ">BASAÇ</button>
+            </div>
+
+            <div class="section-title">Aydınlatma</div>
+            <div class="option-grid">
+                <button class="option-btn" data-lighting="LED AYDINLATMA">LED AYDINLATMA</button>
+                <button class="option-btn" data-lighting="AYDINLATMA YOK">AYDINLATMA YOK</button>
+            </div>
+
+            <div class="section-title">Cam Alanlar</div>
+            <div class="option-grid">
+                <button class="option-btn" data-glass="RAF ALANLARI">RAF ALANLARI</button>
+                <button class="option-btn" data-glass="CAM YOK">CAM YOK</button>
+            </div>
+
+            <!-- Cam Kalınlığı Seçenekleri -->
+            <div id="glass-thickness-container" style="display: none;">
+                <div class="section-title">Cam Kalınlığı</div>
+                <div class="option-grid" id="glass-thickness-options">
+                    <button class="option-btn" data-glass-thickness="4 MM">4 MM</button>
+                    <button class="option-btn" data-glass-thickness="6 MM">6 MM</button>
+                    <button class="option-btn" data-glass-thickness="8 MM">8 MM</button>
+                    <button class="option-btn" data-glass-thickness="10 MM">10 MM</button>
+                </div>
+
+                <!-- Cam Yüzeyi Seçenekleri -->
+                <div id="glass-surface-container" style="display: none;">
+                    <div class="section-title">Cam Yüzeyi</div>
+                    <div class="option-grid" id="glass-surface-options">
+                        <button class="option-btn" data-glass-surface="DÜZ">DÜZ</button>
+                        <button class="option-btn" data-glass-surface="SİYAH">SİYAH</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">Aynalar</div>
+            <div class="option-grid">
+                <button class="option-btn" data-mirror="AYNA YOK">AYNA YOK</button>
+                <button class="option-btn" data-mirror="KAPAK ÜZERİNE AYNA">KAPAK ÜZERİNE AYNA</button>
+            </div>
+
+            <!-- Ayna Tipi Seçenekleri -->
+            <div id="mirror-type-container" style="display: none;">
+                <div class="section-title">Ayna Tipi</div>
+                <div class="option-grid" id="mirror-type-options">
+                    <button class="option-btn" data-mirror-type="FÜME">FÜME</button>
+                    <button class="option-btn" data-mirror-type="BRONZ">BRONZ</button>
+                    <button class="option-btn" data-mirror-type="ANTİK SARI">ANTİK SARI</button>
+                    <button class="option-btn" data-mirror-type="GÜMÜŞ FLOTAL">GÜMÜŞ FLOTAL</button>
+                </div>
+            </div>
+
+            <div class="section-title">Kumaş Türleri</div>
+            <div class="option-grid">
+                <button class="option-btn" data-fabric="KUMAŞ YOK">KUMAŞ YOK</button>
+                <button class="option-btn" data-fabric="KADİFE">KADİFE</button>
+                <button class="option-btn" data-fabric="KETEN">KETEN</button>
+                <button class="option-btn" data-fabric="NUBUK">NUBUK</button>
+                <button class="option-btn" data-fabric="DERİ">DERİ</button>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-counts')">Geri</button>
+                <button class="nav-btn next-btn" id="next-accessories">Devam</button>
+            </div>
+        </div>
+
+        <!-- DİĞER BİLGİLER -->
+        <div class="screen" id="screen-other-info">
+            <h2>Diğer Bilgiler</h2>
+            <p style="color: #b0b0b0; margin-bottom: 20px;">Eklemek istediğiniz diğer detayları yazın</p>
+            
+            <div class="input-group">
+                <label class="input-label">Özel Notlar</label>
+                <textarea class="text-input" placeholder="Eklemek istediğiniz özel notlar, detaylar, istekler..." id="input-notes" rows="4"></textarea>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="goBackFromOtherInfo()">Geri</button>
+                <button class="nav-btn next-btn" id="next-other-info">Devam</button>
+            </div>
+        </div>
+
+        <!-- KİŞİSEL BİLGİLER -->
+        <div class="screen" id="screen-personal">
+            <h2>İletişim bilgilerinizi girin</h2>
+            
+            <div class="input-group">
+                <label class="input-label">Ad Soyad</label>
+                <input type="text" class="text-input" placeholder="Adınız ve soyadınız" id="input-name">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Telefon Numarası</label>
+                <input type="tel" class="text-input" placeholder="Telefon numaranız" id="input-phone">
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">Adres</label>
+                <textarea class="text-input" placeholder="Teslimat adresiniz" id="input-address" rows="3"></textarea>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-other-info')">Geri</button>
+                <button class="nav-btn next-btn" id="next-personal">WhatsApp'tan Fiyat İste</button>
+            </div>
+        </div>
+
+        <!-- WHATSAPP ÖNCESİ UYARI -->
+        <div class="screen" id="screen-warning">
+            <div class="warning-screen">
+                <div class="warning-icon">📸</div>
+                <h2>Fotoğraf Hatırlatması</h2>
+                <div class="warning-text">
+                    <strong>Size daha sağlıklı geri dönüşler yapabilmemiz için duvarın fotoğrafı ve varsa referans ürün fotoğrafı göndermeyi unutmayın</strong>
+                </div>
+                <div class="countdown" id="countdown">5</div>
+                <p style="color: #b0b0b0; margin-top: 10px;">WhatsApp'a yönlendiriliyorsunuz...</p>
+            </div>
+        </div>
+
+        <!-- WHATSAPP -->
+        <div class="screen" id="screen-whatsapp">
+            <h2>Fiyat talebiniz hazır! 🎉</h2>
+            
+            <div class="photo-reminder">
+                <strong>📸 ÖNEMLİ HATIRLATMA</strong>
+                Size daha kaliteli hizmet sunabilmek için uygulama yapılacak alanın fotoğrafı ve varsa referans görsel atmayı unutmayın!
+            </div>
+
+            <!-- FİYAT ARALIĞI BÖLÜMÜ -->
+            <div class="price-range">
+                <h3>💰 TAHMİNİ FİYAT ARALIĞI</h3>
+                <div class="price-amount" id="price-range-display">139.861 TL - 154.584 TL</div>
+                <div class="price-note">%5 alt/üst marj ile hesaplanmıştır</div>
+            </div>
+
+            <!-- PREMIUM NOT EKLENDİ - YENİ TASARIM -->
+            <div class="premium-note">
+                📋 BU YALNIZCA ÖN FİYATLANDIRMA VE SİZE ÖZEL. DETAYLI PROJELENDİRME İÇİN MİMARIMIZ EN KISA SÜREDE GERİ DÖNÜŞ SAĞLAYACAKTIR.
+            </div>
+
+            <div style="background: #2a2a2a; padding: 15px; border-radius: 10px; margin: 20px 0; border: 1px solid #444;">
+                <div id="summary-content">
+                    <!-- Özet buraya dinamik olarak yüklenecek -->
+                </div>
+            </div>
+            
+            <!-- AI FOOTER DAHA KALIN YAPILDI -->
+            <div class="ai-footer">
+                SİZE ÖZEL BU TALEP, USTA AI AKILLI FİYATLANDIRMA SİSTEM TEKNOLOJİSİYLE OTOMATİK OLARAK HAZIRLANDI
+            </div>
+            
+            <button class="whatsapp-btn" onclick="sendToWhatsApp()">
+                📱 WhatsApp'tan Gönder
+            </button>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-personal')">Geri</button>
+                <button class="nav-btn next-btn" onclick="restartApp()">Yeni Talep</button>
+            </div>
+        </div>
+
+        <!-- ODA KAPILARI EKRANLARI -->
+        <!-- KAPI ÖLÇÜLERİ -->
+        <div class="screen" id="screen-door-dimensions">
+            <h2>Kapı ölçülerini girin</h2>
+            
+            <div class="section-title">Genişlik</div>
+            <div class="dimension-unit">
+                <input type="number" class="dimension-input" placeholder="0" id="input-door-width">
+            </div>
+
+            <div class="section-title">Yükseklik</div>
+            <div class="dimension-unit">
+                <input type="number" class="dimension-input" placeholder="0" id="input-door-height">
+            </div>
+
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-product')">Geri</button>
+                <button class="nav-btn next-btn" id="next-door-dimensions" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- KAPI TİPİ -->
+        <div class="screen" id="screen-door-type">
+            <h2>Kapı tipini seçin</h2>
+            <div class="option-grid">
+                <button class="option-btn" data-door-type="ÇITALI KAPI">Çıtalı Kapı</button>
+                <button class="option-btn" data-door-type="DÜZ KAPI">Düz Kapı</button>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-door-dimensions')">Geri</button>
+                <button class="nav-btn next-btn" id="next-door-type" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- CAM DURUMU -->
+        <div class="screen" id="screen-door-glass">
+            <h2>Cam durumunu seçin</h2>
+            <div class="option-grid">
+                <button class="option-btn" data-door-glass="CAMLI">Camlı</button>
+                <button class="option-btn" data-door-glass="CAMSIZ">Camsız</button>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-door-type')">Geri</button>
+                <button class="nav-btn next-btn" id="next-door-glass" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- PERVAZ SEÇİMİ -->
+        <div class="screen" id="screen-door-trim">
+            <h2>Pervaz seçimi</h2>
+            <div class="option-grid">
+                <button class="option-btn" data-door-trim="STANDART PERVAZ">Standart Pervaz</button>
+                <button class="option-btn" data-door-trim="DESENLİ PERVAZ">Desenli Pervaz</button>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-door-glass')">Geri</button>
+                <button class="nav-btn next-btn" id="next-door-trim" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- KAPI ADEDİ -->
+        <div class="screen" id="screen-door-count">
+            <h2>Kapı adedini girin</h2>
+            <input type="number" class="number-input" placeholder="Kapı adedi" id="input-door-count" min="1">
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-door-trim')">Geri</button>
+                <button class="nav-btn next-btn" id="next-door-count" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- DUVAR PANELİ EKRANLARI -->
+        <!-- PANEL ÖLÇÜLERİ -->
+        <div class="screen" id="screen-panel-dimensions">
+            <h2>Panel ölçülerini girin</h2>
+            
+            <div class="section-title">Genişlik</div>
+            <div class="dimension-unit">
+                <input type="number" class="dimension-input" placeholder="0" id="input-panel-width">
+            </div>
+
+            <div class="section-title">Yükseklik</div>
+            <div class="dimension-unit">
+                <input type="number" class="dimension-input" placeholder="0" id="input-panel-height">
+            </div>
+
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-product')">Geri</button>
+                <button class="nav-btn next-btn" id="next-panel-dimensions" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- PANEL GÖVDE MALZEMESİ -->
+        <div class="screen" id="screen-panel-body">
+            <h2>Gövde malzemesini seçin</h2>
+            <div class="option-grid">
+                <button class="option-btn" data-panel-body="HAM MDF">HAM MDF</button>
+                <button class="option-btn" data-panel-body="MDF LAM">MDF LAM</button>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-panel-dimensions')">Geri</button>
+                <button class="nav-btn next-btn" id="next-panel-body" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- PANEL YÜZEY DOKUSU -->
+        <div class="screen" id="screen-panel-texture">
+            <h2>Yüzey dokusunu seçin</h2>
+            <div class="option-grid">
+                <button class="option-btn" data-panel-texture="MAT">MAT</button>
+                <button class="option-btn" data-panel-texture="PARLAK">PARLAK</button>
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-panel-body')">Geri</button>
+                <button class="nav-btn next-btn" id="next-panel-texture" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- PANEL YÜZEY DESENİ -->
+        <div class="screen" id="screen-panel-cover-type">
+            <h2>Yüzey desenini seçin</h2>
+            <div id="panel-cover-type-options" class="option-grid">
+                <!-- Dinamik olarak yüklenecek -->
+            </div>
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-panel-texture')">Geri</button>
+                <button class="nav-btn next-btn" id="next-panel-cover-type" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- PANEL ADEDİ -->
+        <div class="screen" id="screen-panel-count">
+            <h2>Panel adedini girin</h2>
+            <input type="number" class="number-input" placeholder="Panel adedi" id="input-panel-count" min="1">
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-panel-cover-type')">Geri</button>
+                <button class="nav-btn next-btn" id="next-panel-count" disabled>Devam</button>
+            </div>
+        </div>
+
+        <!-- DİĞERLERİ EKRANI - SADECE NOTLAR -->
+        <div class="screen" id="screen-other-category">
+            <h2>Özel Notlar</h2>
+            <p style="color: #b0b0b0; margin-bottom: 20px;">Yaptırmak istediğiniz ürünü detaylı şekilde açıklayın</p>
+            
+            <div class="input-group">
+                <label class="input-label">Ürün Açıklaması</label>
+                <textarea class="text-input" placeholder="Ürünün ne olduğunu, ne amaçla kullanılacağını, özelliklerini detaylı şekilde yazın..." id="input-other-desc" rows="6"></textarea>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-btn back-btn" onclick="showScreen('screen-product')">Geri</button>
+                <button class="nav-btn next-btn" id="next-other-category" disabled>Devam</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // FİYAT LİSTESİ
+        const priceList = {
+            // Gövde Malzemeleri (m²)
+            body: {
+                'HAM MDF': 15000,
+                'MDF LAM': 12000
+            },
+            
+            // Kapak Malzemeleri (m²)
+            cover: {
+                'HAM MDF': 15000,
+                'MDF LAM': 12000,
+                'AKRİLİK': 13500
+            },
+            
+            // Alüminyum (m²)
+            aluminum: {
+                base: 7500,
+                extraColor: 500 // adet başına
+            },
+            
+            // Aksesuarlar
+            accessories: {
+                drawerSystems: {
+                    'SAMET': 1200,
+                    'BLUM': 2500,
+                    'HAFELE': 1800,
+                    'HETTICH': 2200
+                },
+                lighting: {
+                    'LED AYDINLATMA': 1500
+                },
+                glass: {
+                    '4 MM': 800,
+                    '6 MM': 1200,
+                    '8 MM': 1600,
+                    '10 MM': 2000
+                },
+                basic: {
+                    'drawer': 400,  // temel çekmece
+                    'shelf': 300    // standart raf
+                }
+            },
+            
+            // Montaj
+            installation: 0.15 // %15
+        };
+
+        // MEVCUT 7 KATEGORİ İÇİN SEÇENEKLER
+        const mevcutUrunSecenekleri = {
+            gövde: {
+                'HAM MDF': {
+                    'MAT': ['DÜZ LAKE', 'CNC İŞLEMELİ LAKE'],
+                    'PARLAK': ['DÜZ LAKE', 'CNC İŞLEMELİ LAKE']
+                },
+                'MDF LAM': {
+                    'MAT': ['MDF LAM', 'LAK PANEL'],
+                    'PARLAK': ['MDF LAM']
+                }
+            },
+            
+            kapaklar: {
+                'HAM MDF': {
+                    'MAT': ['DÜZ LAKE', 'KLAPALI LAKE', 'CNC İŞLEMELİ LAKE'],
+                    'PARLAK': ['DÜZ LAKE', 'KLAPALI LAKE', 'CNC İŞLEMELİ LAKE']
+                },
+                'MDF LAM': {
+                    'MAT': ['MDF LAM', 'LAK PANEL'],
+                    'PARLAK': ['MDF LAM']
+                },
+                'AKRİLİK': {
+                    'PARLAK': ['AKRİLİK']
+                }
+            },
+            
+            alüminyum: {
+                'SİYAH': ['DÜZ', 'SATİNE', 'REFLEKTE', 'FÜME', 'NERVÜRLÜ', 'BRONZ', 'SİYAH BOYALI'],
+                'ELOKSAL': ['DÜZ', 'SATİNE', 'REFLEKTE', 'FÜME', 'NERVÜRLÜ', 'BRONZ', 'SİYAH BOYALI'],
+                'PARLAK KROM': ['DÜZ', 'SATİNE', 'REFLEKTE', 'FÜME', 'NERVÜRLÜ', 'BRONZ', 'SİYAH BOYALI'],
+                'SATİNE': ['DÜZ', 'SATİNE', 'REFLEKTE', 'FÜME', 'NERVÜRLÜ', 'BRONZ', 'SİYAH BOYALI'],
+                'SARI GOLD': ['DÜZ', 'SATİNE', 'REFLEKTE', 'FÜME', 'NERVÜRLÜ', 'BRONZ', 'SİYAH BOYALI'],
+                'ANTİK SARI': ['DÜZ', 'SATİNE', 'REFLEKTE', 'FÜME', 'NERVÜRLÜ', 'BRONZ', 'SİYAH BOYALI'],
+                'ROSE GOLD': ['DÜZ', 'SATİNE', 'REFLEKTE', 'FÜME', 'NERVÜRLÜ', 'BRONZ', 'SİYAH BOYALI']
+            }
+        };
+
+        // ÇALIŞACAK ÜRÜN LİSTELERİ
+        const mevcutUrunler = [
+            'MUTFAK DOLABI', 'GARDROP', 'ŞİFONYER', 'TV ÜNİTESİ', 
+            'PORTMANTO', 'BANYO DOLABI', 'KAHVE KÖŞESİ'
+        ];
+
+        let userSelection = {
+            product: '',
+            dimensions: { width: '', height: '', depth: '' },
+            body: '', texture: '', coverType: '',
+            mobilyaCovers: '', cover: '', coverTexture: '', coverType2: '',
+            aluminumCount: '', aluminumColor: '', aluminumPattern: '',
+            drawers: '', shelvesCount: '',
+            drawerSystem: '', drawerType: '',
+            lighting: '', glass: '', glassThickness: '', glassSurface: '',
+            mirror: '', mirrorType: '', fabric: '',
+            kitchenAppliances: [],
+            notes: '', name: '', phone: '', address: '',
+            // Oda Kapıları
+            doorWidth: '', doorHeight: '', doorType: '', doorGlass: '', doorTrim: '', doorCount: '',
+            // Duvar Paneli
+            panelWidth: '', panelHeight: '', panelBody: '', panelTexture: '', panelCoverType: '', panelCount: '',
+            // Diğerleri
+            otherDescription: ''
+        };
+
+        let countdownInterval;
+        let currentFlow = [];
+
+        // FİYAT HESAPLAMA FONKSİYONU
+        function calculatePrice() {
+            let totalPrice = 0;
+            
+            // Sadece mevcut 7 kategori için fiyat hesapla
+            if (mevcutUrunler.includes(userSelection.product)) {
+                // 1. Gövde Maliyeti - SADECE ÖN YÜZEY
+                if (userSelection.body && userSelection.dimensions.width && userSelection.dimensions.height) {
+                    const width = parseFloat(userSelection.dimensions.width) / 100; // cm to m
+                    const height = parseFloat(userSelection.dimensions.height) / 100;
+                    
+                    // DOĞRU: Sadece ön yüzey alanı
+                    const frontArea = width * height;
+                    totalPrice += frontArea * priceList.body[userSelection.body];
+                }
+                
+                // 2. Kapak Maliyeti - ÖN YÜZEY ÜZERİNDEN
+                if (userSelection.cover && userSelection.mobilyaCovers) {
+                    const coverCount = parseInt(userSelection.mobilyaCovers) || 0;
+                    // Her kapak için ortalama 0.5m² varsayalım
+                    const coverArea = coverCount * 0.5;
+                    totalPrice += coverArea * priceList.cover[userSelection.cover];
+                }
+                
+                // 3. Alüminyum Maliyeti
+                if (userSelection.aluminumCount) {
+                    const aluminumCount = parseInt(userSelection.aluminumCount) || 0;
+                    // Her alüminyum kapak için ortalama 0.5m² varsayalım
+                    const aluminumArea = aluminumCount * 0.5;
+                    totalPrice += aluminumArea * priceList.aluminum.base;
+                    
+                    // Ekstra renk/desen ücreti
+                    if (userSelection.aluminumColor && userSelection.aluminumColor !== 'SİYAH') {
+                        totalPrice += aluminumCount * priceList.aluminum.extraColor;
+                    }
+                }
+                
+                // 4. Aksesuar Maliyetleri
+                // Çekmece sistemleri
+                if (userSelection.drawerSystem && userSelection.drawers) {
+                    const drawerCount = parseInt(userSelection.drawers) || 0;
+                    totalPrice += drawerCount * priceList.accessories.drawerSystems[userSelection.drawerSystem];
+                }
+                
+                // Temel çekmece
+                if (userSelection.drawers) {
+                    const drawerCount = parseInt(userSelection.drawers) || 0;
+                    totalPrice += drawerCount * priceList.accessories.basic.drawer;
+                }
+                
+                // Raf
+                if (userSelection.shelvesCount) {
+                    const shelfCount = parseInt(userSelection.shelvesCount) || 0;
+                    totalPrice += shelfCount * priceList.accessories.basic.shelf;
+                }
+                
+                // Aydınlatma
+                if (userSelection.lighting === 'LED AYDINLATMA') {
+                    totalPrice += priceList.accessories.lighting['LED AYDINLATMA'];
+                }
+                
+                // Cam (basit hesaplama)
+                if (userSelection.glass === 'RAF ALANLARI' && userSelection.glassThickness) {
+                    const glassArea = 1.0; // Varsayılan alan
+                    totalPrice += glassArea * priceList.accessories.glass[userSelection.glassThickness];
+                }
+            }
+            
+            // Montaj ücreti ekle
+            totalPrice += totalPrice * priceList.installation;
+            
+            return Math.round(totalPrice);
+        }
+
+        // FİYAT ARALIĞI HESAPLAMA
+        function calculatePriceRange() {
+            const basePrice = calculatePrice();
+            const lowerRange = Math.round(basePrice * 0.95);
+            const upperRange = Math.round(basePrice * 1.05);
+            
+            return {
+                lower: lowerRange,
+                upper: upperRange,
+                display: `${formatPrice(lowerRange)} TL - ${formatPrice(upperRange)} TL`
+            };
+        }
+
+        // FİYAT FORMATLAMA
+        function formatPrice(price) {
+            return new Intl.NumberFormat('tr-TR').format(price);
+        }
+
+        // EKRAN YÖNETİMİ
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            
+            // Dinamik yüklemeler
+            if (screenId === 'screen-cover-type') {
+                loadCoverTypeOptions();
+            } else if (screenId === 'screen-cover-texture') {
+                loadCoverTextureOptions();
+            } else if (screenId === 'screen-cover-type2') {
+                loadCoverType2Options();
+            } else if (screenId === 'screen-aluminum-pattern') {
+                loadAluminumPatternOptions();
+            } else if (screenId === 'screen-panel-cover-type') {
+                loadPanelCoverTypeOptions();
+            } else if (screenId === 'screen-warning') {
+                startCountdown();
+            } else if (screenId === 'screen-whatsapp') {
+                updatePriceDisplay();
+            }
+        }
+
+        // FİYAT GÖSTERİMİNİ GÜNCELLE
+        function updatePriceDisplay() {
+            const priceRange = calculatePriceRange();
+            document.getElementById('price-range-display').textContent = priceRange.display;
+        }
+
+        // AKIŞ YÖNETİMİ
+        function setupProductFlow() {
+            currentFlow = [];
+            
+            if (mevcutUrunler.includes(userSelection.product)) {
+                if (userSelection.product === 'MUTFAK DOLABI') {
+                    currentFlow = [
+                        'screen-dimensions', 'screen-kitchen-appliances', 'screen-body', 'screen-texture', 'screen-cover-type',
+                        'screen-mobilya-covers', 'screen-covers', 'screen-cover-texture', 'screen-cover-type2',
+                        'screen-aluminum-count', 'screen-aluminum-color', 'screen-aluminum-pattern', 'screen-counts',
+                        'screen-accessories', 'screen-other-info', 'screen-personal'
+                    ];
+                } else {
+                    currentFlow = [
+                        'screen-dimensions', 'screen-body', 'screen-texture', 'screen-cover-type',
+                        'screen-mobilya-covers', 'screen-covers', 'screen-cover-texture', 'screen-cover-type2',
+                        'screen-aluminum-count', 'screen-aluminum-color', 'screen-aluminum-pattern', 'screen-counts',
+                        'screen-accessories', 'screen-other-info', 'screen-personal'
+                    ];
+                }
+            } else if (userSelection.product === 'ODA KAPILARI') {
+                currentFlow = [
+                    'screen-door-dimensions', 'screen-door-type', 'screen-door-glass',
+                    'screen-door-trim', 'screen-door-count', 'screen-other-info', 'screen-personal'
+                ];
+            } else if (userSelection.product === 'DUVAR PANELİ') {
+                currentFlow = [
+                    'screen-panel-dimensions', 'screen-panel-body', 'screen-panel-texture',
+                    'screen-panel-cover-type', 'screen-panel-count', 'screen-other-info', 'screen-personal'
+                ];
+            } else if (userSelection.product === 'DİĞERLERİ') {
+                currentFlow = [
+                    'screen-other-category', 'screen-other-info', 'screen-personal'
+                ];
+            }
+        }
+
+        // DİNAMİK SEÇENEK YÜKLEMELERİ
+        function loadCoverTypeOptions() {
+            const optionsContainer = document.getElementById('cover-type-options');
+            optionsContainer.innerHTML = '';
+
+            if (mevcutUrunler.includes(userSelection.product) && userSelection.body && userSelection.texture) {
+                const options = mevcutUrunSecenekleri.gövde[userSelection.body][userSelection.texture];
+                
+                options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'option-btn';
+                    button.textContent = option;
+                    button.dataset.covertype = option;
+                    button.onclick = function() {
+                        document.querySelectorAll('#cover-type-options .option-btn').forEach(btn => btn.classList.remove('selected'));
+                        this.classList.add('selected');
+                        userSelection.coverType = this.dataset.covertype;
+                        document.getElementById('next-cover-type').disabled = false;
+                    };
+                    optionsContainer.appendChild(button);
+                });
+            }
+        }
+
+        function loadCoverTextureOptions() {
+            const optionsContainer = document.getElementById('cover-texture-options');
+            optionsContainer.innerHTML = '';
+
+            if (mevcutUrunler.includes(userSelection.product) && userSelection.cover) {
+                const textures = mevcutUrunSecenekleri.kapaklar[userSelection.cover];
+                const availableTextures = Object.keys(textures);
+                
+                availableTextures.forEach(texture => {
+                    const button = document.createElement('button');
+                    button.className = 'option-btn';
+                    button.textContent = texture;
+                    button.dataset.covertexture = texture;
+                    button.onclick = function() {
+                        document.querySelectorAll('#cover-texture-options .option-btn').forEach(btn => btn.classList.remove('selected'));
+                        this.classList.add('selected');
+                        userSelection.coverTexture = this.dataset.covertexture;
+                        document.getElementById('next-cover-texture').disabled = false;
+                    };
+                    optionsContainer.appendChild(button);
+                });
+            }
+        }
+
+        function loadCoverType2Options() {
+            const optionsContainer = document.getElementById('cover-type2-options');
+            optionsContainer.innerHTML = '';
+
+            if (mevcutUrunler.includes(userSelection.product) && userSelection.cover && userSelection.coverTexture) {
+                const options = mevcutUrunSecenekleri.kapaklar[userSelection.cover][userSelection.coverTexture];
+                
+                options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'option-btn';
+                    button.textContent = option;
+                    button.dataset.covertype2 = option;
+                    button.onclick = function() {
+                        document.querySelectorAll('#cover-type2-options .option-btn').forEach(btn => btn.classList.remove('selected'));
+                        this.classList.add('selected');
+                        userSelection.coverType2 = this.dataset.covertype2;
+                        document.getElementById('next-cover-type2').disabled = false;
+                    };
+                    optionsContainer.appendChild(button);
+                });
+            }
+        }
+
+        function loadAluminumPatternOptions() {
+            const optionsContainer = document.getElementById('aluminum-pattern-options');
+            optionsContainer.innerHTML = '';
+
+            if (mevcutUrunler.includes(userSelection.product) && userSelection.aluminumColor) {
+                const patterns = mevcutUrunSecenekleri.alüminyum[userSelection.aluminumColor];
+                
+                patterns.forEach(pattern => {
+                    const button = document.createElement('button');
+                    button.className = 'option-btn';
+                    button.textContent = pattern;
+                    button.dataset.pattern = pattern;
+                    button.onclick = function() {
+                        document.querySelectorAll('#aluminum-pattern-options .option-btn').forEach(btn => btn.classList.remove('selected'));
+                        this.classList.add('selected');
+                        userSelection.aluminumPattern = this.dataset.pattern;
+                        document.getElementById('next-aluminum-pattern').disabled = false;
+                    };
+                    optionsContainer.appendChild(button);
+                });
+            }
+        }
+
+        function loadPanelCoverTypeOptions() {
+            const optionsContainer = document.getElementById('panel-cover-type-options');
+            optionsContainer.innerHTML = '';
+
+            if (userSelection.product === 'DUVAR PANELİ' && userSelection.panelBody && userSelection.panelTexture) {
+                const options = mevcutUrunSecenekleri.gövde[userSelection.panelBody][userSelection.panelTexture];
+                
+                options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'option-btn';
+                    button.textContent = option;
+                    button.dataset.panelcovertype = option;
+                    button.onclick = function() {
+                        document.querySelectorAll('#panel-cover-type-options .option-btn').forEach(btn => btn.classList.remove('selected'));
+                        this.classList.add('selected');
+                        userSelection.panelCoverType = this.dataset.panelcovertype;
+                        document.getElementById('next-panel-cover-type').disabled = false;
+                    };
+                    optionsContainer.appendChild(button);
+                });
+            }
+        }
+
+        // CAM SEÇENEKLERİ YÖNETİMİ
+        function toggleGlassOptions() {
+            const glassThicknessContainer = document.getElementById('glass-thickness-container');
+            const glassSurfaceContainer = document.getElementById('glass-surface-container');
+            
+            if (userSelection.glass === 'RAF ALANLARI') {
+                glassThicknessContainer.style.display = 'block';
+                if (userSelection.glassThickness) {
+                    glassSurfaceContainer.style.display = 'block';
+                } else {
+                    glassSurfaceContainer.style.display = 'none';
+                }
+            } else {
+                glassThicknessContainer.style.display = 'none';
+                glassSurfaceContainer.style.display = 'none';
+                userSelection.glassThickness = '';
+                userSelection.glassSurface = '';
+            }
+        }
+
+        // AYNA SEÇENEKLERİ YÖNETİMİ
+        function toggleMirrorOptions() {
+            const mirrorTypeContainer = document.getElementById('mirror-type-container');
+            
+            if (userSelection.mirror === 'KAPAK ÜZERİNE AYNA') {
+                mirrorTypeContainer.style.display = 'block';
+            } else {
+                mirrorTypeContainer.style.display = 'none';
+                userSelection.mirrorType = '';
+            }
+        }
+
+        // KAPAK UYARI FONKSİYONLARI
+        function checkCoversAndContinue() {
+            const mobilyaCovers = parseInt(userSelection.mobilyaCovers) || 0;
+            const aluminumCount = parseInt(userSelection.aluminumCount) || 0;
+            
+            if (mobilyaCovers === 0 && aluminumCount === 0) {
+                showScreen('screen-covers-warning');
+            } else {
+                showScreen('screen-counts');
+            }
+        }
+
+        function goBackToCovers() {
+            showScreen('screen-mobilya-covers');
+        }
+
+        function continueWithoutCovers() {
+            showScreen('screen-counts');
+        }
+
+        function previousScreenFromCounts() {
+            const aluminumCount = parseInt(userSelection.aluminumCount) || 0;
+            
+            if (aluminumCount > 0) {
+                showScreen('screen-aluminum-pattern');
+            } else {
+                const mobilyaCovers = parseInt(userSelection.mobilyaCovers) || 0;
+                if (mobilyaCovers > 0) {
+                    showScreen('screen-cover-type2');
+                } else {
+                    showScreen('screen-aluminum-count');
+                }
+            }
+        }
+
+        // GERİ SAYIM
+        function startCountdown() {
+            let count = 5;
+            const countdownElement = document.getElementById('countdown');
+            countdownElement.textContent = count;
+            
+            countdownInterval = setInterval(() => {
+                count--;
+                countdownElement.textContent = count;
+                
+                if (count <= 0) {
+                    clearInterval(countdownInterval);
+                    showScreen('screen-whatsapp');
+                }
+            }, 1000);
+        }
+
+        // DİĞER BİLGİLER GERİ BUTONU
+        function goBackFromOtherInfo() {
+            if (userSelection.product === 'ODA KAPILARI') {
+                showScreen('screen-door-count');
+            } else if (userSelection.product === 'DUVAR PANELİ') {
+                showScreen('screen-panel-count');
+            } else if (userSelection.product === 'DİĞERLERİ') {
+                showScreen('screen-other-category');
+            } else {
+                showScreen('screen-accessories');
+            }
+        }
+
+        // ÖZET HAZIRLAMA
+        function prepareSummary() {
+            userSelection.name = document.getElementById('input-name').value;
+            userSelection.phone = document.getElementById('input-phone').value;
+            userSelection.address = document.getElementById('input-address').value;
+            userSelection.notes = document.getElementById('input-notes').value;
+            
+            showScreen('screen-warning');
+            
+            setTimeout(() => {
+                const summaryContent = document.getElementById('summary-content');
+                let html = '';
+                
+                html += `<div class="summary-item"><strong>Ürün:</strong> ${userSelection.product}</div>`;
+                
+                if (mevcutUrunler.includes(userSelection.product)) {
+                    html += `<div class="summary-item"><strong>Ölçüler:</strong> ${userSelection.dimensions.width}x${userSelection.dimensions.height}x${userSelection.dimensions.depth} cm</div>`;
+                    
+                    if (userSelection.product === 'MUTFAK DOLABI' && userSelection.kitchenAppliances.length > 0) {
+                        html += `<div class="summary-item"><strong>Mutfak Cihazları:</strong> ${userSelection.kitchenAppliances.join(', ')}</div>`;
+                    }
+                    
+                    if (userSelection.body) {
+                        html += `<div class="summary-item"><strong>Gövde Malzemesi:</strong> ${userSelection.body}</div>`;
+                        html += `<div class="summary-item"><strong>Yüzey Dokusu:</strong> ${userSelection.texture}</div>`;
+                        if (userSelection.coverType) {
+                            html += `<div class="summary-item"><strong>Gövde Yüzey Deseni:</strong> ${userSelection.coverType}</div>`;
+                        }
+                    }
+                    
+                    const mobilyaCovers = parseInt(userSelection.mobilyaCovers) || 0;
+                    if (mobilyaCovers > 0) {
+                        html += `<div class="summary-item"><strong>Mobilya Kapak:</strong> ${mobilyaCovers} adet</div>`;
+                        if (userSelection.cover) {
+                            html += `<div class="summary-item"><strong>Kapak Malzemesi:</strong> ${userSelection.cover}</div>`;
+                        }
+                        if (userSelection.coverTexture) {
+                            html += `<div class="summary-item"><strong>Yüzey Dokusu:</strong> ${userSelection.coverTexture}</div>`;
+                        }
+                        if (userSelection.coverType2) {
+                            html += `<div class="summary-item"><strong>Kapak Yüzey Deseni:</strong> ${userSelection.coverType2}</div>`;
+                        }
+                    }
+                    
+                    const aluminumCount = parseInt(userSelection.aluminumCount) || 0;
+                    if (aluminumCount > 0) {
+                        html += `<div class="summary-item"><strong>Alüminyum Kapak:</strong> ${aluminumCount} adet</div>`;
+                        if (userSelection.aluminumColor) {
+                            html += `<div class="summary-item"><strong>Alüminyum Renk:</strong> ${userSelection.aluminumColor}</div>`;
+                        }
+                        if (userSelection.aluminumPattern) {
+                            html += `<div class="summary-item"><strong>Alüminyum Desen:</strong> ${userSelection.aluminumPattern}</div>`;
+                        }
+                    }
+                    
+                    const totalCovers = mobilyaCovers + aluminumCount;
+                    html += `<div class="summary-item"><strong>Toplam Kapak:</strong> ${totalCovers} adet</div>`;
+                    
+                    if (userSelection.drawers || userSelection.shelvesCount) {
+                        html += `<div class="summary-item"><strong>Çekmece Sayısı:</strong> ${userSelection.drawers || '0'}</div>`;
+                        html += `<div class="summary-item"><strong>Raf Sayısı:</strong> ${userSelection.shelvesCount || '0'}</div>`;
+                    }
+                    
+                    if (userSelection.drawerSystem) {
+                        html += `<div class="summary-item"><strong>Çekmece Sistemi:</strong> ${userSelection.drawerSystem}</div>`;
+                    }
+                    if (userSelection.drawerType) {
+                        html += `<div class="summary-item"><strong>Çekmece Tipi:</strong> ${userSelection.drawerType}</div>`;
+                    }
+                    if (userSelection.lighting) {
+                        html += `<div class="summary-item"><strong>Aydınlatma:</strong> ${userSelection.lighting}</div>`;
+                    }
+                    if (userSelection.glass) {
+                        html += `<div class="summary-item"><strong>Cam:</strong> ${userSelection.glass}</div>`;
+                    }
+                    if (userSelection.glassThickness) {
+                        html += `<div class="summary-item"><strong>Cam Kalınlığı:</strong> ${userSelection.glassThickness}</div>`;
+                    }
+                    if (userSelection.glassSurface) {
+                        html += `<div class="summary-item"><strong>Cam Yüzeyi:</strong> ${userSelection.glassSurface}</div>`;
+                    }
+                    if (userSelection.mirror) {
+                        html += `<div class="summary-item"><strong>Ayna:</strong> ${userSelection.mirror}</div>`;
+                    }
+                    if (userSelection.mirrorType) {
+                        html += `<div class="summary-item"><strong>Ayna Tipi:</strong> ${userSelection.mirrorType}</div>`;
+                    }
+                    if (userSelection.fabric) {
+                        html += `<div class="summary-item"><strong>Kumaş:</strong> ${userSelection.fabric}</div>`;
+                    }
+                } else if (userSelection.product === 'ODA KAPILARI') {
+                    html += `<div class="summary-item"><strong>Kapı Ölçüleri:</strong> ${userSelection.doorWidth}x${userSelection.doorHeight} cm</div>`;
+                    html += `<div class="summary-item"><strong>Kapı Tipi:</strong> ${userSelection.doorType}</div>`;
+                    html += `<div class="summary-item"><strong>Cam Durumu:</strong> ${userSelection.doorGlass}</div>`;
+                    html += `<div class="summary-item"><strong>Pervaz:</strong> ${userSelection.doorTrim}</div>`;
+                    html += `<div class="summary-item"><strong>Kapı Adedi:</strong> ${userSelection.doorCount}</div>`;
+                } else if (userSelection.product === 'DUVAR PANELİ') {
+                    html += `<div class="summary-item"><strong>Panel Ölçüleri:</strong> ${userSelection.panelWidth}x${userSelection.panelHeight} cm</div>`;
+                    html += `<div class="summary-item"><strong>Gövde Malzemesi:</strong> ${userSelection.panelBody}</div>`;
+                    html += `<div class="summary-item"><strong>Yüzey Dokusu:</strong> ${userSelection.panelTexture}</div>`;
+                    if (userSelection.panelCoverType) {
+                        html += `<div class="summary-item"><strong>Yüzey Deseni:</strong> ${userSelection.panelCoverType}</div>`;
+                    }
+                    html += `<div class="summary-item"><strong>Panel Adedi:</strong> ${userSelection.panelCount}</div>`;
+                } else if (userSelection.product === 'DİĞERLERİ') {
+                    html += `<div class="summary-item"><strong>Açıklama:</strong> ${userSelection.otherDescription}</div>`;
+                }
+                
+                if (userSelection.notes) {
+                    html += `<div class="summary-item"><strong>Özel Notlar:</strong> ${userSelection.notes}</div>`;
+                }
+                
+                html += `<div class="summary-item"><strong>Ad Soyad:</strong> ${userSelection.name}</div>`;
+                html += `<div class="summary-item"><strong>Telefon:</strong> ${userSelection.phone}</div>`;
+                html += `<div class="summary-item"><strong>Adres:</strong> ${userSelection.address}</div>`;
+                
+                summaryContent.innerHTML = html;
+            }, 5000);
+        }
+
+        // UYGULAMAYI YENİDEN BAŞLAT
+        function restartApp() {
+            userSelection = {
+                product: '',
+                dimensions: { width: '', height: '', depth: '' },
+                body: '', texture: '', coverType: '',
+                mobilyaCovers: '', cover: '', coverTexture: '', coverType2: '',
+                aluminumCount: '', aluminumColor: '', aluminumPattern: '',
+                drawers: '', shelvesCount: '',
+                drawerSystem: '', drawerType: '',
+                lighting: '', glass: '', glassThickness: '', glassSurface: '',
+                mirror: '', mirrorType: '', fabric: '',
+                kitchenAppliances: [],
+                notes: '', name: '', phone: '', address: '',
+                doorWidth: '', doorHeight: '', doorType: '', doorGlass: '', doorTrim: '', doorCount: '',
+                panelWidth: '', panelHeight: '', panelBody: '', panelTexture: '', panelCoverType: '', panelCount: '',
+                otherDescription: ''
+            };
+            
+            document.querySelectorAll('input, textarea').forEach(input => {
+                input.value = '';
+            });
+            
+            document.querySelectorAll('.option-btn.selected, .product-btn.selected').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            document.querySelectorAll('.checkbox-option input').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            document.querySelectorAll('.next-btn').forEach(btn => {
+                btn.disabled = true;
+            });
+            
+            document.getElementById('glass-thickness-container').style.display = 'none';
+            document.getElementById('glass-surface-container').style.display = 'none';
+            document.getElementById('mirror-type-container').style.display = 'none';
+            
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+            
+            showScreen('screen-product');
+        }
+
+        // EVENT LISTENER'LAR
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ürün seçimi
+            document.querySelectorAll('.product-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.product-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.product = this.dataset.product;
+                    setupProductFlow();
+                    document.getElementById('next-product').disabled = false;
+                    
+                    // DİĞERLERİ KATEGORİSİ İÇİN ÖZEL İŞLEM
+                    if (userSelection.product === 'DİĞERLERİ') {
+                        showScreen('screen-other-category');
+                    }
+                });
+            });
+
+            // Ölçü inputları
+            document.getElementById('input-width').addEventListener('input', function() {
+                userSelection.dimensions.width = this.value;
+                checkNextButton('next-dimensions');
+            });
+
+            document.getElementById('input-height').addEventListener('input', function() {
+                userSelection.dimensions.height = this.value;
+                checkNextButton('next-dimensions');
+            });
+
+            document.getElementById('input-depth').addEventListener('input', function() {
+                userSelection.dimensions.depth = this.value;
+                checkNextButton('next-dimensions');
+            });
+
+            // Kapı ölçüleri
+            document.getElementById('input-door-width').addEventListener('input', function() {
+                userSelection.doorWidth = this.value;
+                checkNextButton('next-door-dimensions');
+            });
+
+            document.getElementById('input-door-height').addEventListener('input', function() {
+                userSelection.doorHeight = this.value;
+                checkNextButton('next-door-dimensions');
+            });
+
+            // Panel ölçüleri
+            document.getElementById('input-panel-width').addEventListener('input', function() {
+                userSelection.panelWidth = this.value;
+                checkNextButton('next-panel-dimensions');
+            });
+
+            document.getElementById('input-panel-height').addEventListener('input', function() {
+                userSelection.panelHeight = this.value;
+                checkNextButton('next-panel-dimensions');
+            });
+
+            // Diğerleri açıklama
+            document.getElementById('input-other-desc').addEventListener('input', function() {
+                userSelection.otherDescription = this.value;
+                document.getElementById('next-other-category').disabled = !this.value;
+            });
+
+            // Kapı adedi
+            document.getElementById('input-door-count').addEventListener('input', function() {
+                userSelection.doorCount = this.value;
+                document.getElementById('next-door-count').disabled = !this.value;
+            });
+
+            // Panel adedi
+            document.getElementById('input-panel-count').addEventListener('input', function() {
+                userSelection.panelCount = this.value;
+                document.getElementById('next-panel-count').disabled = !this.value;
+            });
+
+            // MUTFAK ALETLERİ - BUTONU AKTİF ET
+            document.querySelectorAll('#screen-kitchen-appliances input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const appliance = this.dataset.appliance;
+                    if (this.checked) {
+                        if (!userSelection.kitchenAppliances.includes(appliance)) {
+                            userSelection.kitchenAppliances.push(appliance);
+                        }
+                    } else {
+                        userSelection.kitchenAppliances = userSelection.kitchenAppliances.filter(item => item !== appliance);
+                    }
+                    // BUTONU AKTİF ET
+                    document.getElementById('next-kitchen-appliances').disabled = false;
+                });
+            });
+
+            // DİĞER BİLGİLER - BUTONU HER ZAMAN AKTİF
+            document.getElementById('input-notes').addEventListener('input', function() {
+                userSelection.notes = this.value;
+                document.getElementById('next-other-info').disabled = false;
+            });
+
+            // Sayfa yüklendiğinde diğer bilgiler butonunu aktif et
+            document.getElementById('next-other-info').disabled = false;
+
+            // KİŞİSEL BİLGİLER - BUTONU HER ZAMAN AKTİF
+            document.getElementById('input-name').addEventListener('input', function() {
+                userSelection.name = this.value;
+                document.getElementById('next-personal').disabled = false;
+            });
+
+            document.getElementById('input-phone').addEventListener('input', function() {
+                userSelection.phone = this.value;
+                document.getElementById('next-personal').disabled = false;
+            });
+
+            document.getElementById('input-address').addEventListener('input', function() {
+                userSelection.address = this.value;
+                document.getElementById('next-personal').disabled = false;
+            });
+
+            // Sayfa yüklendiğinde kişisel bilgiler butonunu aktif et
+            document.getElementById('next-personal').disabled = false;
+
+            // Gövde malzemesi
+            document.querySelectorAll('#screen-body .option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#screen-body .option-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.body = this.dataset.body;
+                    document.getElementById('next-body').disabled = false;
+                });
+            });
+
+            // Yüzey dokusu
+            document.querySelectorAll('#screen-texture .option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#screen-texture .option-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.texture = this.dataset.texture;
+                    document.getElementById('next-texture').disabled = false;
+                });
+            });
+
+            // Mobilya kapak sayısı
+            document.getElementById('input-mobilya-covers').addEventListener('input', function() {
+                userSelection.mobilyaCovers = this.value;
+                document.getElementById('next-mobilya-covers').disabled = !this.value;
+            });
+
+            // Kapak malzemesi
+            document.querySelectorAll('#screen-covers .option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#screen-covers .option-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.cover = this.dataset.cover;
+                    document.getElementById('next-covers').disabled = false;
+                });
+            });
+
+            // Alüminyum kapak sayısı
+            document.getElementById('input-aluminum-count').addEventListener('input', function() {
+                userSelection.aluminumCount = this.value;
+                document.getElementById('next-aluminum-count').disabled = !this.value;
+            });
+
+            // Alüminyum renk
+            document.querySelectorAll('#screen-aluminum-color .option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#screen-aluminum-color .option-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.aluminumColor = this.dataset.color;
+                    document.getElementById('next-aluminum-color').disabled = false;
+                });
+            });
+
+            // Çekmece ve raf sayıları
+            document.getElementById('input-drawers').addEventListener('input', function() {
+                userSelection.drawers = this.value;
+                document.getElementById('next-counts').disabled = false;
+            });
+
+            document.getElementById('input-shelves-count').addEventListener('input', function() {
+                userSelection.shelvesCount = this.value;
+                document.getElementById('next-counts').disabled = false;
+            });
+
+            // Kapı tipi
+            document.querySelectorAll('#screen-door-type .option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#screen-door-type .option-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.doorType = this.dataset.doorType;
+                    document.getElementById('next-door-type').disabled = false;
+                });
+            });
+
+            // Kapı cam durumu
+            document.querySelectorAll('#screen-door-glass .option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#screen-door-glass .option-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.doorGlass = this.dataset.doorGlass;
+                    document.getElementById('next-door-glass').disabled = false;
+                });
+            });
+
+            // Kapı pervaz
+            document.querySelectorAll('#screen-door-trim .option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#screen-door-trim .option-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.doorTrim = this.dataset.doorTrim;
+                    document.getElementById('next-door-trim').disabled = false;
+                });
+            });
+
+            // Panel gövde malzemesi
+            document.querySelectorAll('#screen-panel-body .option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#screen-panel-body .option-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.panelBody = this.dataset.panelBody;
+                    document.getElementById('next-panel-body').disabled = false;
+                });
+            });
+
+            // Panel yüzey dokusu
+            document.querySelectorAll('#screen-panel-texture .option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('#screen-panel-texture .option-btn').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.panelTexture = this.dataset.panelTexture;
+                    document.getElementById('next-panel-texture').disabled = false;
+                });
+            });
+
+            // Aksesuarlar
+            document.querySelectorAll('#screen-accessories [data-drawer-system]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const group = this.parentElement;
+                    const groupButtons = group.querySelectorAll('.option-btn');
+                    groupButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.drawerSystem = this.dataset.drawerSystem;
+                    document.getElementById('next-accessories').disabled = false;
+                });
+            });
+
+            document.querySelectorAll('#screen-accessories [data-drawer-type]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const group = this.parentElement;
+                    const groupButtons = group.querySelectorAll('.option-btn');
+                    groupButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.drawerType = this.dataset.drawerType;
+                    document.getElementById('next-accessories').disabled = false;
+                });
+            });
+
+            document.querySelectorAll('#screen-accessories [data-lighting]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const group = this.parentElement;
+                    const groupButtons = group.querySelectorAll('.option-btn');
+                    groupButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.lighting = this.dataset.lighting;
+                    document.getElementById('next-accessories').disabled = false;
+                });
+            });
+
+            document.querySelectorAll('#screen-accessories [data-glass]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const group = this.parentElement;
+                    const groupButtons = group.querySelectorAll('.option-btn');
+                    groupButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.glass = this.dataset.glass;
+                    toggleGlassOptions();
+                    document.getElementById('next-accessories').disabled = false;
+                });
+            });
+
+            document.querySelectorAll('#screen-accessories [data-glass-thickness]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const group = this.parentElement;
+                    const groupButtons = group.querySelectorAll('.option-btn');
+                    groupButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.glassThickness = this.dataset.glassThickness;
+                    document.getElementById('glass-surface-container').style.display = 'block';
+                    document.getElementById('next-accessories').disabled = false;
+                });
+            });
+
+            document.querySelectorAll('#screen-accessories [data-glass-surface]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const group = this.parentElement;
+                    const groupButtons = group.querySelectorAll('.option-btn');
+                    groupButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.glassSurface = this.dataset.glassSurface;
+                    document.getElementById('next-accessories').disabled = false;
+                });
+            });
+
+            document.querySelectorAll('#screen-accessories [data-mirror]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const group = this.parentElement;
+                    const groupButtons = group.querySelectorAll('.option-btn');
+                    groupButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.mirror = this.dataset.mirror;
+                    toggleMirrorOptions();
+                    document.getElementById('next-accessories').disabled = false;
+                });
+            });
+
+            document.querySelectorAll('#screen-accessories [data-mirror-type]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const group = this.parentElement;
+                    const groupButtons = group.querySelectorAll('.option-btn');
+                    groupButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.mirrorType = this.dataset.mirrorType;
+                    document.getElementById('next-accessories').disabled = false;
+                });
+            });
+
+            document.querySelectorAll('#screen-accessories [data-fabric]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const group = this.parentElement;
+                    const groupButtons = group.querySelectorAll('.option-btn');
+                    groupButtons.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    userSelection.fabric = this.dataset.fabric;
+                    document.getElementById('next-accessories').disabled = false;
+                });
+            });
+
+            // NEXT BUTONLARI
+            document.getElementById('next-product').addEventListener('click', function() {
+                if (currentFlow.length > 0 && userSelection.product !== 'DİĞERLERİ') {
+                    showScreen(currentFlow[0]);
+                }
+            });
+
+            document.getElementById('next-dimensions').addEventListener('click', function() {
+                if (userSelection.product === 'MUTFAK DOLABI') {
+                    showScreen('screen-kitchen-appliances');
+                } else {
+                    showScreen('screen-body');
+                }
+            });
+
+            document.getElementById('next-kitchen-appliances').addEventListener('click', function() {
+                showScreen('screen-body');
+            });
+
+            document.getElementById('next-body').addEventListener('click', function() {
+                showScreen('screen-texture');
+            });
+
+            document.getElementById('next-texture').addEventListener('click', function() {
+                showScreen('screen-cover-type');
+            });
+
+            document.getElementById('next-cover-type').addEventListener('click', function() {
+                showScreen('screen-mobilya-covers');
+            });
+
+            document.getElementById('next-mobilya-covers').addEventListener('click', function() {
+                const mobilyaCovers = parseInt(userSelection.mobilyaCovers) || 0;
+                if (mobilyaCovers > 0) {
+                    showScreen('screen-covers');
+                } else {
+                    showScreen('screen-aluminum-count');
+                }
+            });
+
+            document.getElementById('next-covers').addEventListener('click', function() {
+                showScreen('screen-cover-texture');
+            });
+
+            document.getElementById('next-cover-texture').addEventListener('click', function() {
+                showScreen('screen-cover-type2');
+            });
+
+            document.getElementById('next-cover-type2').addEventListener('click', function() {
+                showScreen('screen-aluminum-count');
+            });
+
+            document.getElementById('next-aluminum-count').addEventListener('click', function() {
+                const aluminumCount = parseInt(userSelection.aluminumCount) || 0;
+                if (aluminumCount > 0) {
+                    showScreen('screen-aluminum-color');
+                } else {
+                    checkCoversAndContinue();
+                }
+            });
+
+            document.getElementById('next-aluminum-color').addEventListener('click', function() {
+                showScreen('screen-aluminum-pattern');
+            });
+
+            document.getElementById('next-aluminum-pattern').addEventListener('click', function() {
+                checkCoversAndContinue();
+            });
+
+            document.getElementById('next-counts').addEventListener('click', function() {
+                showScreen('screen-accessories');
+            });
+
+            document.getElementById('next-accessories').addEventListener('click', function() {
+                showScreen('screen-other-info');
+            });
+
+            document.getElementById('next-other-info').addEventListener('click', function() {
+                showScreen('screen-personal');
+            });
+
+            // Kişisel bilgiler next butonu
+            document.getElementById('next-personal').addEventListener('click', function() {
+                prepareSummary();
+            });
+
+            // Diğerleri kategorisi next butonu
+            document.getElementById('next-other-category').addEventListener('click', function() {
+                showScreen('screen-other-info');
+            });
+
+            // Oda Kapıları next butonları
+            document.getElementById('next-door-dimensions').addEventListener('click', function() {
+                showScreen('screen-door-type');
+            });
+
+            document.getElementById('next-door-type').addEventListener('click', function() {
+                showScreen('screen-door-glass');
+            });
+
+            document.getElementById('next-door-glass').addEventListener('click', function() {
+                showScreen('screen-door-trim');
+            });
+
+            document.getElementById('next-door-trim').addEventListener('click', function() {
+                showScreen('screen-door-count');
+            });
+
+            document.getElementById('next-door-count').addEventListener('click', function() {
+                showScreen('screen-other-info');
+            });
+
+            // Duvar Paneli next butonları
+            document.getElementById('next-panel-dimensions').addEventListener('click', function() {
+                showScreen('screen-panel-body');
+            });
+
+            document.getElementById('next-panel-body').addEventListener('click', function() {
+                showScreen('screen-panel-texture');
+            });
+
+            document.getElementById('next-panel-texture').addEventListener('click', function() {
+                showScreen('screen-panel-cover-type');
+            });
+
+            document.getElementById('next-panel-cover-type').addEventListener('click', function() {
+                showScreen('screen-panel-count');
+            });
+
+            document.getElementById('next-panel-count').addEventListener('click', function() {
+                showScreen('screen-other-info');
+            });
+
+            // Geri butonları
+            document.getElementById('back-body').addEventListener('click', function() {
+                if (userSelection.product === 'MUTFAK DOLABI') {
+                    showScreen('screen-kitchen-appliances');
+                } else {
+                    showScreen('screen-dimensions');
+                }
+            });
+
+            document.getElementById('back-aluminum-count').addEventListener('click', function() {
+                const mobilyaCovers = parseInt(userSelection.mobilyaCovers) || 0;
+                if (mobilyaCovers > 0) {
+                    showScreen('screen-cover-type2');
+                } else {
+                    showScreen('screen-mobilya-covers');
+                }
+            });
+        });
+
+        // YARDIMCI FONKSİYONLAR
+        function checkNextButton(buttonId) {
+            let isValid = false;
+            
+            if (buttonId === 'next-dimensions') {
+                isValid = userSelection.dimensions.width && userSelection.dimensions.height && userSelection.dimensions.depth;
+            } else if (buttonId === 'next-door-dimensions') {
+                isValid = userSelection.doorWidth && userSelection.doorHeight;
+            } else if (buttonId === 'next-panel-dimensions') {
+                isValid = userSelection.panelWidth && userSelection.panelHeight;
+            }
+            
+            document.getElementById(buttonId).disabled = !isValid;
+        }
+
+        // WhatsApp gönderme fonksiyonu - DÜZELTİLDİ
+        function sendToWhatsApp() {
+            const priceRange = calculatePriceRange();
+            
+            let message = `Merhaba, fiyat teklifi almak istiyorum:\n\n`;
+            message += `*Ürün:* ${userSelection.product}\n`;
+            
+            if (mevcutUrunler.includes(userSelection.product)) {
+                message += `*Ölçüler:* ${userSelection.dimensions.width}x${userSelection.dimensions.height}x${userSelection.dimensions.depth} cm\n`;
+                
+                if (userSelection.product === 'MUTFAK DOLABI' && userSelection.kitchenAppliances.length > 0) {
+                    message += `*Mutfak Cihazları:* ${userSelection.kitchenAppliances.join(', ')}\n`;
+                }
+                
+                if (userSelection.body) {
+                    message += `*Gövde Malzemesi:* ${userSelection.body}\n`;
+                    message += `*Yüzey Dokusu:* ${userSelection.texture}\n`;
+                    if (userSelection.coverType) {
+                        message += `*Gövde Yüzey Deseni:* ${userSelection.coverType}\n`;
+                    }
+                }
+                
+                const mobilyaCovers = parseInt(userSelection.mobilyaCovers) || 0;
+                if (mobilyaCovers > 0) {
+                    message += `*Mobilya Kapak:* ${mobilyaCovers} adet\n`;
+                    if (userSelection.cover) {
+                        message += `*Kapak Malzemesi:* ${userSelection.cover}\n`;
+                    }
+                    if (userSelection.coverTexture) {
+                        message += `*Yüzey Dokusu:* ${userSelection.coverTexture}\n`;
+                    }
+                    if (userSelection.coverType2) {
+                        message += `*Kapak Yüzey Deseni:* ${userSelection.coverType2}\n`;
+                    }
+                }
+                
+                const aluminumCount = parseInt(userSelection.aluminumCount) || 0;
+                if (aluminumCount > 0) {
+                    message += `*Alüminyum Kapak:* ${aluminumCount} adet\n`;
+                    if (userSelection.aluminumColor) {
+                        message += `*Alüminyum Renk:* ${userSelection.aluminumColor}\n`;
+                    }
+                    if (userSelection.aluminumPattern) {
+                        message += `*Alüminyum Desen:* ${userSelection.aluminumPattern}\n`;
+                    }
+                }
+                
+                const totalCovers = mobilyaCovers + aluminumCount;
+                message += `*Toplam Kapak:* ${totalCovers} adet\n`;
+                
+                if (userSelection.drawers || userSelection.shelvesCount) {
+                    message += `*Çekmece Sayısı:* ${userSelection.drawers || '0'}\n`;
+                    message += `*Raf Sayısı:* ${userSelection.shelvesCount || '0'}\n`;
+                }
+                
+                if (userSelection.drawerSystem) {
+                    message += `*Çekmece Sistemi:* ${userSelection.drawerSystem}\n`;
+                }
+                if (userSelection.drawerType) {
+                    message += `*Çekmece Tipi:* ${userSelection.drawerType}\n`;
+                }
+                if (userSelection.lighting) {
+                    message += `*Aydınlatma:* ${userSelection.lighting}\n`;
+                }
+                if (userSelection.glass) {
+                    message += `*Cam:* ${userSelection.glass}\n`;
+                }
+                if (userSelection.glassThickness) {
+                    message += `*Cam Kalınlığı:* ${userSelection.glassThickness}\n`;
+                }
+                if (userSelection.glassSurface) {
+                    message += `*Cam Yüzeyi:* ${userSelection.glassSurface}\n`;
+                }
+                if (userSelection.mirror) {
+                    message += `*Ayna:* ${userSelection.mirror}\n`;
+                }
+                if (userSelection.mirrorType) {
+                    message += `*Ayna Tipi:* ${userSelection.mirrorType}\n`;
+                }
+                if (userSelection.fabric) {
+                    message += `*Kumaş:* ${userSelection.fabric}\n`;
+                }
+            } else if (userSelection.product === 'ODA KAPILARI') {
+                message += `*Kapı Ölçüleri:* ${userSelection.doorWidth}x${userSelection.doorHeight} cm\n`;
+                message += `*Kapı Tipi:* ${userSelection.doorType}\n`;
+                message += `*Cam Durumu:* ${userSelection.doorGlass}\n`;
+                message += `*Pervaz:* ${userSelection.doorTrim}\n`;
+                message += `*Kapı Adedi:* ${userSelection.doorCount}\n`;
+            } else if (userSelection.product === 'DUVAR PANELİ') {
+                message += `*Panel Ölçüleri:* ${userSelection.panelWidth}x${userSelection.panelHeight} cm\n`;
+                message += `*Gövde Malzemesi:* ${userSelection.panelBody}\n`;
+                message += `*Yüzey Dokusu:* ${userSelection.panelTexture}\n`;
+                if (userSelection.panelCoverType) {
+                    message += `*Yüzey Deseni:* ${userSelection.panelCoverType}\n`;
+                }
+                message += `*Panel Adedi:* ${userSelection.panelCount}\n`;
+            } else if (userSelection.product === 'DİĞERLERİ') {
+                message += `*Açıklama:* ${userSelection.otherDescription}\n`;
+            }
+            
+            if (userSelection.notes) {
+                message += `*Özel Notlar:* ${userSelection.notes}\n`;
+            }
+            
+            message += `*Tahmini Fiyat Aralığı:* ${priceRange.display}\n`;
+            message += `*Ad Soyad:* ${userSelection.name}\n`;
+            message += `*Telefon:* ${userSelection.phone}\n`;
+            message += `*Adres:* ${userSelection.address}\n`;
+            
+            message += `\n\n_BU YALNIZCA ÖN FİYATLANDIRMA VE SİZE ÖZEL. DETAYLI PROJELENDİRME İÇİN MİMARIMIZ EN KISA SÜREDE GERİ DÖNÜŞ SAĞLAYACAKTIR._\n\n`;
+            message += `_SİZE ÖZEL BU TALEP, USTA AI AKILLI FİYATLANDIRMA SİSTEM TEKNOLOJİSİYLE OTOMATİK OLARAK HAZIRLANDI_`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            const phoneNumber = "905541662246"; // Bu numarayı gerçek numaranızla değiştirin
+            const whatsappUrl = `https://api.whatsapp.com/send?phone=${phoneNumber}&text=${encodedMessage}`;
+            window.open(whatsappUrl, '_blank');
+        }
+    </script>
+</body>
+</html>
